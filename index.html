@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="BatchPix — Compress, crop, watermark, and ZIP 100+ images locally in your browser with zero uploads and no 20-file limit.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BatchPix">
+  <title>BatchPix — Local Batch Image Compressor &amp; Cropper</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <strong class="brand-name" dir="ltr">BatchPix</strong>
+          <small class="release" dir="ltr"><span id="version"></span> · Beta by TaiOne</small>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="privacy-badge" id="privacyBadge">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span data-text="privacyBadge">No 20-File Cap · 100% Local</span>
+        </div>
+        <select id="language" class="lang-select" aria-label="Language"></select>
+        <button id="help" class="help-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="workspace-col">
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropSub">
+        <div class="dropzone-info">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="dropzone-title" data-text="dropTitle">Drop 100+ images here, or click to browse</div>
+            <div class="dropzone-sub" id="dropSub" data-text="dropSub">JPG / PNG / WebP · Local Canvas compression &amp; crop, paste supported (Ctrl/⌘+V)</div>
+          </div>
+        </div>
+        <div class="dropzone-actions">
+          <button class="btn-outline" id="btnPickFiles" type="button" data-text="btnPick">+ Add Images</button>
+          <button class="btn-outline" id="btnResetDemo" type="button" data-text="btnReset">6 Samples</button>
+          <button class="btn-outline btn-danger-outline" id="btnClearQueue" type="button" data-text="btnClearQueue">Clear</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="stats-banner" id="statsBanner">
+        <div class="stats-metrics">
+          <div class="metric">
+            <span class="metric-label" data-text="lblCount">Queue</span>
+            <span class="metric-val" id="statCount">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-text="lblOrig">Original Total</span>
+            <span class="metric-val" id="statOrig">0 KB</span>
+          </div>
+          <span class="metric-arrow" id="statArrow" aria-hidden="true">→</span>
+          <div class="metric">
+            <span class="metric-label" id="lblAfter" data-text="lblEst">Est. Output</span>
+            <span class="metric-val" id="statAfter">0 KB</span>
+          </div>
+          <span class="saving-pill" id="statSaving">—</span>
+        </div>
+
+        <div class="stats-actions" id="statsActions" hidden>
+          <button class="btn-ghost-dark" id="btnShareResult" type="button" data-text="btnShare">Share result</button>
+          <button class="btn-zip" id="btnDownloadZip" type="button">
+            <span aria-hidden="true">📦</span>
+            <span data-text="btnZip">Download All ZIP</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="batch-progress-wrap" id="batchProgressWrap" aria-live="polite">
+        <div class="batch-progress-fill" id="batchProgressFill"></div>
+      </div>
+
+      <div class="grid-header">
+        <span id="gridHint" data-text="gridHint">Click any thumbnail to inspect crop &amp; watermark preview</span>
+        <span id="presetSummary" class="preset-summary" dir="ltr">WebP 80% · 1920px · Original</span>
+      </div>
+
+      <div class="image-grid" id="imageGrid"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <p class="empty-title" data-text="emptyTitle">Queue is empty</p>
+        <p class="empty-sub" data-text="emptySub">Drop images above, press Ctrl/⌘+V to paste, or reload 6 demo photos.</p>
+        <div class="empty-actions">
+          <button class="btn-outline" id="btnEmptyPick" type="button" data-text="btnPick">+ Add Images</button>
+          <button class="btn-outline" id="btnEmptyDemo" type="button" data-text="btnReset">6 Samples</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Batch Controls">
+      <div class="panel-title">
+        <span data-text="panelTitle">⚡ Batch Controls</span>
+        <span class="panel-badge" data-text="panelBadge">Offline · Unlimited</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span data-text="lblFormat">1. Output Format</span>
+          <span class="control-hint" id="formatHint">Smallest size</span>
+        </div>
+        <div class="segmented" id="formatGroup" role="group" aria-label="Output format">
+          <button type="button" class="seg-btn active" data-fmt="image/webp">WebP</button>
+          <button type="button" class="seg-btn" data-fmt="image/jpeg">JPEG</button>
+          <button type="button" class="seg-btn" data-fmt="image/png">PNG</button>
+        </div>
+
+        <div class="control-label quality-row">
+          <label for="qualitySlider" data-text="lblQuality">Quality</label>
+          <span class="control-hint" id="qualityVal" dir="ltr">80%</span>
+        </div>
+        <input type="range" id="qualitySlider" min="50" max="95" step="1" value="80">
+
+        <div class="control-label max-edge-row">
+          <label for="maxEdgeSelect" data-text="lblMaxEdge">Max Long Edge</label>
+          <select id="maxEdgeSelect" class="compact-select">
+            <option value="1280" data-text="edge1280">1280 px (Light)</option>
+            <option value="1920" selected data-text="edge1920">1920 px (iOS Safe)</option>
+            <option value="2560" data-text="edge2560">2560 px (HD)</option>
+            <option value="0" data-text="edgeOrig">Original size</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <span data-text="lblCrop">2. Social Crop Presets</span>
+          <span class="control-hint" data-text="cropHint">Smart center crop</span>
+        </div>
+        <div class="preset-grid" id="presetGrid" role="group" aria-label="Crop ratio">
+          <button type="button" class="preset-btn active" data-ratio="orig">
+            <span class="preset-name" data-text="pOrig">Original</span>
+            <span class="preset-ratio" dir="ltr">Orig</span>
+          </button>
+          <button type="button" class="preset-btn" data-ratio="4:5">
+            <span class="preset-name" data-text="pIG">IG Post</span>
+            <span class="preset-ratio" dir="ltr">4:5</span>
+          </button>
+          <button type="button" class="preset-btn" data-ratio="1:1">
+            <span class="preset-name" data-text="pShopee">Square / Shopee</span>
+            <span class="preset-ratio" dir="ltr">1:1</span>
+          </button>
+          <button type="button" class="preset-btn" data-ratio="16:9">
+            <span class="preset-name" data-text="pYT">YouTube</span>
+            <span class="preset-ratio" dir="ltr">16:9</span>
+          </button>
+          <button type="button" class="preset-btn" data-ratio="9:16">
+            <span class="preset-name" data-text="pStory">Reels / Story</span>
+            <span class="preset-ratio" dir="ltr">9:16</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="toggle-row">
+          <label class="control-label" for="wmToggle" data-text="lblWatermark">3. Batch Watermark</label>
+          <label class="switch">
+            <input type="checkbox" id="wmToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="wm-fields" id="wmFields">
+          <input type="text" class="text-input" id="wmText" value="@MyShop" maxlength="32" placeholder="@MyShop" aria-label="Watermark text">
+          <div class="pos-grid" id="wmPosGrid" role="group" aria-label="Watermark corner">
+            <button type="button" class="pos-btn" data-pos="tl" data-text="posTL">Top-L</button>
+            <button type="button" class="pos-btn" data-pos="tr" data-text="posTR">Top-R</button>
+            <button type="button" class="pos-btn" data-pos="bl" data-text="posBL">Bot-L</button>
+            <button type="button" class="pos-btn active" data-pos="br" data-text="posBR">Bot-R</button>
+          </div>
+          <div class="control-label">
+            <label for="wmOpacity" data-text="lblOpacity">Watermark Opacity</label>
+            <span class="control-hint" id="wmOpacityVal" dir="ltr">75%</span>
+          </div>
+          <input type="range" id="wmOpacity" min="15" max="100" step="5" value="75">
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button type="button" class="btn-primary" id="btnRunBatch">
+          <span aria-hidden="true">⚡</span>
+          <span id="runBtnLabel">Compress Batch Locally (6)</span>
+        </button>
+        <button type="button" class="btn-stop" id="btnStopBatch" data-text="btnStop" hidden>Stop</button>
+      </div>
+
+      <div class="panel-foot" data-text="panelFoot">
+        100% client-side processing. Zero uploads, zero file cap.
+      </div>
+    </aside>
+  </main>
+
+  <div class="drag-overlay" id="dragOverlay" hidden>
+    <div class="drag-overlay-box">
+      <strong data-text="dragOverlayTitle">Drop images anywhere to add to BatchPix</strong>
+      <span data-text="dragOverlaySub">Processed 100% locally in your browser</span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="modalTitle" class="modal-title">Preview</strong>
+        <div class="modal-head-actions">
+          <button type="button" class="modal-nav" id="modalPrev" aria-label="Previous image">‹</button>
+          <button type="button" class="modal-nav" id="modalNext" aria-label="Next image">›</button>
+          <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <canvas id="modalCanvas" class="modal-canvas"></canvas>
+        <div class="modal-meta" id="modalMeta" dir="ltr"></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p data-text="helpIntro"></p>
+      <p data-text="helpFormats"></p>
+      <p data-text="helpMemory"></p>
+      <p data-text="helpPrivacy"></p>
+      <!-- web:install -->
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="BatchPix.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <!-- /web:install -->
+      <footer>
+        <p data-text="author"></p>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreApps" class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "en": "BatchPix",
+  "zh-TW": "批次壓縮裁切盒 BatchPix",
+  "zh-CN": "批量压缩裁剪盒 BatchPix",
+  "ja": "画像一括圧縮 BatchPix",
+  "ko": "이미지 일괄 압축 BatchPix",
+  "es": "Compresor por lotes BatchPix",
+  "pt": "Compressor em lote BatchPix",
+  "fr": "Compression par lot BatchPix",
+  "de": "Stapel-Kompressor BatchPix",
+  "it": "Compressione in blocco BatchPix",
+  "ru": "Пакетное сжатие BatchPix",
+  "tr": "Toplu Görsel Sıkıştırma BatchPix",
+  "ar": "ضغط الصور دفعة واحدة BatchPix",
+  "hi": "बैच इमेज कंप्रेसर BatchPix",
+  "bn": "ব্যাচ ইমেজ কমপ্রেসর BatchPix",
+  "id": "Kompres Gambar Massal BatchPix",
+  "vi": "Nén ảnh hàng loạt BatchPix",
+  "th": "บีบอัดรูปเป็นชุด BatchPix"
+}
