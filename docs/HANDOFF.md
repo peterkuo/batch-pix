@@ -28,8 +28,9 @@
 - 共通規範確認：無重複 `id`、無硬編碼根路徑、頂部安全區 `calc(env(safe-area-inset-top, 0px) + var(--top-gap))`、`#language` 防截字（桌機 148px / 手機 139px, `nowrap`）、`v001 · Beta by TaiOne` 純文字不可點擊署名、問號 R034 分段粗體、R042 底部公開目錄連結、R053 分享按鈕、GoatCounter `/batch-pix/`。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 測試清單（`webapp-kit/catalog.local`）：已登記 `batch-pix` → `批次壓縮裁切盒 BatchPix`，並刷新 `http://127.0.0.1:4417/`。
-- GitHub 公開目錄（`peterkuo/webApps`）：待 `peterkuo/batch-pix` 建庫與 Pages 部署完成後同步（預計新增 `app45` / `summary45` / `searchTerms["batch-pix"]` / `about/batch-pix/` / `about/zh-tw/batch-pix/` / `data-beta` / `directory-view.js` 分類 / `sitemap.xml` 與 `verify.mjs` 數量更新）。
+- Local 測試清單（`webapp-kit/catalog.local`）：已登記 `batch-pix` → `批次壓縮裁切盒 BatchPix`，並已刷新 `http://127.0.0.1:4417/`（`webApps.html`）。
+- GitHub 公開目錄（`peterkuo/webApps`）：**已同步發布 `v111`**（`33b277c30ca6ac282ac65fef7604c104131e743a`，來源提交 `db2c141`），新增第 46 款 `app45` / `summary45`（完整 18 語系名稱與簡介）、`data-beta` 標記、`searchTerms["batch-pix"]`、`writingTools` 分類、`about/cards/batch-pix.svg`、中英文介紹頁 `about/batch-pix/` 與 `about/zh-tw/batch-pix/`、`sitemap.xml` 及 `verify.mjs` 36/36 PASS。`webApps` Pages API 狀態為 **`built`**（`2026-12-25T01:10:36Z`）。
+- 主站 Sitemap 同步（`R044 sitemap-sync.mjs`）：因本機環境對 `*.github.io` DNS 查詢逾時，暫記為 `state: "pending"`（`.coordination.local/sitemap-webApps.json`），待網路正常後於乾淨 `webApps` `main` 重跑 `node tools/publish.mjs` 即可補同步（無需升版）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -42,10 +43,10 @@ node tools/publish-app.mjs batch-pix --publish
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 目標儲存庫：`https://github.com/peterkuo/batch-pix`（公開，分支 `main`）
-- 目標 Pages 來源：`main` 根目錄（`/`）
-- 目標正式網址：`https://peterkuo.github.io/batch-pix/`
-- 當前狀態：本機已建立獨立 Git 儲存庫並提交（`v001`）；首次 `gh repo create` 遇到 GitHub 次要速率限制（`You have created too many repositories, too quickly. Please try again later.`），尚未建立遠端儲存庫與 Pages，將於冷卻後重試。
+- 儲存庫：`https://github.com/peterkuo/batch-pix`（公開，分支 `main`）
+- Pages 來源：`main` 根目錄（`/`，`https_enforced: true`）
+- 正式網址：`https://peterkuo.github.io/batch-pix/`
+- 發布狀態：首發提交 `27d00bef6a3ca79bedcb46b0469795f20ed86730` 已推送 `origin/main`（`b9cbbf8` 產品首版 + `27d00be` 交接文件），GitHub Pages API 部署 `8833693652` 狀態為 **`built`**（`2026-12-25T01:09:00Z`，`error: null`）。註：本機環境對 `*.github.io` HTTP 連線逾時（與 `webApps` 同期紀錄一致），故未在本機完成線上 HTTP 200／`version.js` 實抓，建議使用者於瀏覽器實開核對。
 
 ## 如何查核線上版本與本機待發布內容
 - 正式站上線後執行 `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊，並以 `https://peterkuo.github.io/batch-pix/version.js` 核對 `v001`。
@@ -66,5 +67,5 @@ node tools/publish-app.mjs batch-pix --publish
 - **實機待測**：iPhone Safari（實機觸控、加入主畫面、獨立版手動更新、100+ 張 4K 大圖記憶體與 Canvas 上限）、Android Chrome（安裝捷徑與大量圖檔批次下載 ZIP）、實際解壓縮含中文檔名之 ZIP 於 Windows/macOS 檔案總管。
 
 ## 已知限制與下一步
-1. GitHub 建庫暫遇 `createRepository` 次要速率限制，冷卻後需建立 `peterkuo/batch-pix`、推送 `main`、啟用 Pages、同步 `webApps` 與 Local 清單。
-2. Beta 轉正前建議補齊其餘 16 語系專屬 UI 文案、加入 100+ 張實機壓力測試與 `about/` 說明頁。
+1. **本機 `*.github.io` DNS 逾時**：請使用者實開 `https://peterkuo.github.io/batch-pix/` 與 `https://peterkuo.github.io/webApps/` 確認線上畫面，並於可連通 `*.github.io` 時在 `webApps` 補跑 `node tools/publish.mjs` 完成 R044 `sitemap-sync`。
+2. Beta 轉正前建議補齊其餘 16 語系專屬 UI 文案、完成 iPhone/Android 100+ 張 4K 實機壓力測試與含中文檔名 ZIP 跨平台解壓驗證。
