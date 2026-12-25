@@ -331,3 +331,33 @@ test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => 
     assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
   }
 });
+
+test('all 18 languages translate BatchPix-specific UI copy with intact placeholders and bold markers', () => {
+  const en = messages.en;
+  const placeholdersOf = s => [...String(s).matchAll(/\{[a-zA-Z0-9_]+\}/g)].map(m => m[0]).sort().join(',');
+  for (const [lang, t] of Object.entries(messages)) {
+    if (lang === 'en') continue;
+    let same = 0;
+    for (const [key, enVal] of Object.entries(en)) {
+      if (t[key] === enVal) same++;
+      assert.equal(placeholdersOf(t[key]), placeholdersOf(enVal), `${lang}.${key} placeholders`);
+      if (['helpIntro', 'helpFormats', 'helpMemory', 'helpPrivacy'].includes(key)) {
+        assert.ok((t[key].match(/\*\*[^*]+\*\*/g) || []).length >= 1, `${lang}.${key} bold emphasis`);
+      }
+    }
+    assert.ok(same <= 10, `${lang} has too many untranslated keys: ${same}`);
+  }
+});
+
+test('v002 controls (before/after slider, batch rename, watermark color/size) exist with unique IDs', () => {
+  const page = read('index.html');
+  const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML id found');
+  for (const id of [
+    'wmColorGroup', 'wmColorPicker', 'wmSize', 'wmSizeVal',
+    'renameToggle', 'renameFields', 'renamePrefix', 'renameStart', 'renamePreview',
+    'compareStage', 'modalBeforeCanvas', 'compareDivider', 'compareBadgeBefore', 'compareBadgeAfter', 'compareRange', 'compareHint'
+  ]) {
+    assert.ok(ids.includes(id), 'Missing control id: ' + id);
+  }
+});

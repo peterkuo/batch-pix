@@ -205,6 +205,45 @@
             <span class="control-hint" id="wmOpacityVal" dir="ltr">75%</span>
           </div>
           <input type="range" id="wmOpacity" min="15" max="100" step="5" value="75">
+          <div class="wm-style-row">
+            <span class="wm-sub-label" data-text="lblWmColor">Color</span>
+            <div class="color-swatches" id="wmColorGroup" role="group" aria-label="Watermark color">
+              <button type="button" class="swatch-btn active" data-color="#FFFFFF" style="--swatch:#FFFFFF" aria-label="White"></button>
+              <button type="button" class="swatch-btn" data-color="#111827" style="--swatch:#111827" aria-label="Dark"></button>
+              <button type="button" class="swatch-btn" data-color="#F97316" style="--swatch:#F97316" aria-label="Orange"></button>
+              <label class="swatch-picker" id="wmColorPickerLabel" title="Custom color">
+                <input type="color" id="wmColorPicker" value="#FFFFFF" aria-label="Custom color">
+              </label>
+            </div>
+          </div>
+          <div class="control-label">
+            <label for="wmSize" data-text="lblWmSize">Size</label>
+            <span class="control-hint" id="wmSizeVal" dir="ltr">100%</span>
+          </div>
+          <input type="range" id="wmSize" min="50" max="180" step="10" value="100">
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="toggle-row">
+          <label class="control-label" for="renameToggle" data-text="lblRename">4. Batch Rename</label>
+          <label class="switch">
+            <input type="checkbox" id="renameToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="rename-fields" id="renameFields" hidden>
+          <div class="rename-grid">
+            <label class="rename-field">
+              <span class="rename-label" data-text="lblRenamePrefix">Prefix</span>
+              <input type="text" class="text-input compact-input" id="renamePrefix" value="photo" maxlength="24" placeholder="photo" aria-label="Filename prefix">
+            </label>
+            <label class="rename-field rename-start-field">
+              <span class="rename-label" data-text="lblRenameStart">Start #</span>
+              <input type="number" class="text-input compact-input" id="renameStart" value="1" min="0" max="9999" step="1" inputmode="numeric" aria-label="Start number">
+            </label>
+          </div>
+          <div class="rename-preview" id="renamePreview" dir="ltr">→ photo-001.webp</div>
         </div>
       </div>
 
@@ -240,7 +279,17 @@
         </div>
       </div>
       <div class="modal-body">
-        <canvas id="modalCanvas" class="modal-canvas"></canvas>
+        <div class="compare-stage" id="compareStage" dir="ltr">
+          <canvas id="modalCanvas" class="modal-canvas"></canvas>
+          <canvas id="modalBeforeCanvas" class="modal-canvas modal-before-canvas" hidden></canvas>
+          <div class="compare-divider" id="compareDivider" hidden>
+            <span class="compare-handle" aria-hidden="true">↔</span>
+          </div>
+          <span class="compare-badge compare-badge-before" id="compareBadgeBefore" data-text="baBefore" hidden>Before</span>
+          <span class="compare-badge compare-badge-after" id="compareBadgeAfter" data-text="baAfter" hidden>After</span>
+          <input type="range" id="compareRange" class="compare-range" min="0" max="100" value="50" aria-label="Compare before and after compression" hidden>
+        </div>
+        <div class="compare-hint" id="compareHint" data-text="baPreviewOnly">Live crop &amp; watermark preview — compress batch to enable Before / After slider</div>
         <div class="modal-meta" id="modalMeta" dir="ltr"></div>
       </div>
     </div>

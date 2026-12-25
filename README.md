@@ -2,22 +2,25 @@
 
 [Open BatchPix](https://peterkuo.github.io/batch-pix/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-**BatchPix** (`v001 · Beta`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
+**BatchPix** (`v002 · Beta`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
 
 ## Key features
 
 - **No 20-file limit, 100% local**: Converts between WebP, JPEG (white background for transparent images), and PNG with adjustable quality (`50–95%`).
 - **Social crop presets**: Live 0 ms thumbnail preview for Original, IG Post (`4:5`), Square / Shopee (`1:1`), YouTube (`16:9`), and Reels / Story (`9:16`).
-- **Batch text watermark**: Toggleable text watermark with 4-corner placement and live opacity control.
+- **Customizable batch watermark**: Toggleable text watermark with 4-corner placement, live opacity, preset/custom text color (with automatic light/dark backing contrast), and adjustable font size (`50–180%`).
+- **Batch rename rules**: Optional prefix and starting sequential number (`photo-001.webp`, `photo-002.webp`, …) with live preview and safe filename sanitization.
+- **Before / After comparison slider**: Click any compressed thumbnail to drag a split slider comparing the cropped original against the actual decoded compressed output (with Left/Right arrow keys and Escape support).
 - **iOS Safari & memory safeguards**: Processes 3 images concurrently with a Stop button, defaults to `1920 px` max long edge, and enforces a 16 MP safe canvas ceiling with automatic retry.
 - **Zero-dependency ZIP export**: Built-in Store-mode PKZIP + CRC32 packer with UTF-8 filename flag, MS-DOS timestamps, and duplicate-filename deduplication.
 - **Honest byte metrics**: Includes 6 locally generated real sample images (PNG/JPEG Blobs) and reports true measured input/output sizes—including `+X%` warnings when an output grows larger.
-- **Lightbox preview**: Click any thumbnail to inspect the cropped and watermarked output using Left/Right arrow keys or Escape.
 - **Result sharing**: Share or copy a crisp compression summary card once a batch finishes.
 
-## Languages (Beta)
+## Languages
 
-In `v001 · Beta`, BatchPix prioritizes **English** and **Traditional Chinese (`zh-TW`)** for tool-specific UI copy. The shared app chrome supports all 18 languages (falling back to English for BatchPix-specific strings in other locales), and `tools/directory-names.json` includes all 18 localized directory names. Full 18-language UI translation is planned before graduating from Beta.
+BatchPix supports **all 18 languages** across both tool-specific UI copy and shared app chrome (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `pt`, `fr`, `de`, `it`, `ru`, `tr`, `ar`, `hi`, `bn`, `id`, `vi`, `th`), including RTL layout for Arabic. `tools/directory-names.json` also includes all 18 localized directory names.
+
+The `Beta` label remains in `v002` pending physical iPhone/Android 100+ 4K photo stress tests and cross-platform Chinese-filename ZIP extraction verification.
 
 Automatic mode uses the browser’s primary language or English if unsupported. Your chosen language and compression preferences are stored locally in `localStorage`.
 

@@ -30,12 +30,20 @@
     wmText: '@MyShop',
     wmPos: 'br',
     wmOpacity: 75,
+    wmColor: '#FFFFFF',
+    wmSize: 100,
+    renameEnabled: false,
+    renamePrefix: 'photo',
+    renameStart: 1,
     isProcessing: false,
     cancelRequested: false,
     allDone: false,
     items: [],
     previewId: null
   };
+
+  let previewToken = 0;
+  let previewAfterUrl = null;
 
   // Exposed for site.js update reload guard
   window.canBatchPixReload = () => !state.isProcessing && !state.items.some((it) => !it.isDemo);
@@ -79,12 +87,29 @@
     wmPosGrid: $('wmPosGrid'),
     wmOpacity: $('wmOpacity'),
     wmOpacityVal: $('wmOpacityVal'),
+    wmColorGroup: $('wmColorGroup'),
+    wmColorPicker: $('wmColorPicker'),
+    wmColorPickerLabel: $('wmColorPickerLabel'),
+    wmSize: $('wmSize'),
+    wmSizeVal: $('wmSizeVal'),
+    renameToggle: $('renameToggle'),
+    renameFields: $('renameFields'),
+    renamePrefix: $('renamePrefix'),
+    renameStart: $('renameStart'),
+    renamePreview: $('renamePreview'),
     btnRunBatch: $('btnRunBatch'),
     btnStopBatch: $('btnStopBatch'),
     runBtnLabel: $('runBtnLabel'),
     dragOverlay: $('dragOverlay'),
     previewModal: $('previewModal'),
+    compareStage: $('compareStage'),
     modalCanvas: $('modalCanvas'),
+    modalBeforeCanvas: $('modalBeforeCanvas'),
+    compareDivider: $('compareDivider'),
+    compareBadgeBefore: $('compareBadgeBefore'),
+    compareBadgeAfter: $('compareBadgeAfter'),
+    compareRange: $('compareRange'),
+    compareHint: $('compareHint'),
     modalTitle: $('modalTitle'),
     modalMeta: $('modalMeta'),
     modalPrev: $('modalPrev'),
@@ -130,6 +155,11 @@
         if (typeof saved.wmText === 'string') state.wmText = saved.wmText.slice(0, 32);
         if (['tl', 'tr', 'bl', 'br'].includes(saved.wmPos)) state.wmPos = saved.wmPos;
         if (Number.isInteger(saved.wmOpacity) && saved.wmOpacity >= 15 && saved.wmOpacity <= 100) state.wmOpacity = saved.wmOpacity;
+        if (typeof saved.wmColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.wmColor)) state.wmColor = saved.wmColor.toUpperCase();
+        if (Number.isInteger(saved.wmSize) && saved.wmSize >= 50 && saved.wmSize <= 180) state.wmSize = saved.wmSize;
+        if (typeof saved.renameEnabled === 'boolean') state.renameEnabled = saved.renameEnabled;
+        if (typeof saved.renamePrefix === 'string') state.renamePrefix = saved.renamePrefix.slice(0, 24);
+        if (Number.isInteger(saved.renameStart) && saved.renameStart >= 0 && saved.renameStart <= 9999) state.renameStart = saved.renameStart;
       }
     } catch { /* ignore storage restrictions */ }
   }
@@ -144,7 +174,12 @@
         wmEnabled: state.wmEnabled,
         wmText: state.wmText,
         wmPos: state.wmPos,
-        wmOpacity: state.wmOpacity
+        wmOpacity: state.wmOpacity,
+        wmColor: state.wmColor,
+        wmSize: state.wmSize,
+        renameEnabled: state.renameEnabled,
+        renamePrefix: state.renamePrefix,
+        renameStart: state.renameStart
       }));
     } catch { /* ignore storage restrictions */ }
   }
@@ -191,6 +226,22 @@
     const autoOpt = el.language.querySelector('option[value="auto"]');
     if (autoOpt) autoOpt.textContent = t.auto;
     el.wmText.placeholder = t.wmPlaceholder;
+    if (el.renamePrefix) {
+      el.renamePrefix.placeholder = t.renamePlaceholder;
+      el.renamePrefix.setAttribute('aria-label', t.lblRenamePrefix);
+    }
+    if (el.renameStart) el.renameStart.setAttribute('aria-label', t.lblRenameStart);
+    if (el.compareRange) el.compareRange.setAttribute('aria-label', t.baSliderLabel);
+    if (el.wmColorGroup) {
+      el.wmColorGroup.setAttribute('aria-label', t.lblWmColor);
+      const swatchKeys = { '#FFFFFF': 'wmColorWhite', '#111827': 'wmColorDark', '#F97316': 'wmColorOrange' };
+      el.wmColorGroup.querySelectorAll('.swatch-btn').forEach((btn) => {
+        const k = swatchKeys[btn.dataset.color];
+        if (k && t[k]) btn.setAttribute('aria-label', t[k]);
+      });
+    }
+    if (el.wmColorPicker) el.wmColorPicker.setAttribute('aria-label', t.wmColorCustom);
+    if (el.wmColorPickerLabel) el.wmColorPickerLabel.title = t.wmColorCustom;
 
     document.querySelectorAll('[data-text]').forEach((node) => {
       const key = node.dataset.text;
@@ -241,6 +292,54 @@
     });
     el.wmOpacity.value = String(state.wmOpacity);
     el.wmOpacityVal.textContent = state.wmOpacity + '%';
+    const normColor = state.wmColor.toUpperCase();
+    let matchedSwatch = false;
+    el.wmColorGroup.querySelectorAll('.swatch-btn').forEach((btn) => {
+      const hit = btn.dataset.color.toUpperCase() === normColor;
+      btn.classList.toggle('active', hit);
+      if (hit) matchedSwatch = true;
+    });
+    el.wmColorPicker.value = normColor.toLowerCase();
+    el.wmColorPickerLabel.classList.toggle('active', !matchedSwatch);
+    el.wmSize.value = String(state.wmSize);
+    el.wmSizeVal.textContent = state.wmSize + '%';
+    el.renameToggle.checked = state.renameEnabled;
+    el.renameFields.hidden = !state.renameEnabled;
+    el.renamePrefix.value = state.renamePrefix;
+    el.renameStart.value = String(state.renameStart);
+    updateRenamePreview();
+  }
+
+  function isDarkColor(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+    if (!m) return false;
+    const r = parseInt(m[1], 16) / 255;
+    const g = parseInt(m[2], 16) / 255;
+    const b = parseInt(m[3], 16) / 255;
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 0.45;
+  }
+
+  function sanitizePrefix(raw) {
+    return String(raw || '')
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/^[.-]+|[.-]+$/g, '')
+      .slice(0, 24);
+  }
+
+  function formatOutName(item, index, ext) {
+    const baseName = item.name.replace(/\.[^.]+$/, '') || 'image';
+    if (!state.renameEnabled) return `${baseName}_batchpix.${ext}`;
+    const prefix = sanitizePrefix(state.renamePrefix);
+    const seq = String(Math.max(0, state.renameStart) + index).padStart(3, '0');
+    return prefix ? `${prefix}-${seq}.${ext}` : `${baseName}-${seq}.${ext}`;
+  }
+
+  function updateRenamePreview() {
+    if (!el.renamePreview) return;
+    const ext = EXT_MAP[state.format] || 'webp';
+    const sampleItem = state.items[0] || { name: 'image.png' };
+    el.renamePreview.textContent = '→ ' + formatOutName(sampleItem, 0, ext);
   }
 
   /* ================= Resource Cleanup ================= */
@@ -558,7 +657,7 @@
     };
   }
 
-  function renderToCanvas(item, targetCanvas, maxEdgeOverride, fillWhiteBg) {
+  function renderToCanvas(item, targetCanvas, maxEdgeOverride, fillWhiteBg, includeWatermark = true) {
     const img = item.imgEl;
     if (!img) return null;
     const srcW = img.naturalWidth || item.origW;
@@ -598,9 +697,9 @@
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
 
-    if (state.wmEnabled && state.wmText.trim()) {
+    if (includeWatermark && state.wmEnabled && state.wmText.trim()) {
       const text = state.wmText.trim();
-      const fontSize = Math.max(14, Math.round(Math.min(dw, dh) * 0.048));
+      const fontSize = Math.max(12, Math.round(Math.min(dw, dh) * 0.048 * (state.wmSize / 100)));
       ctx.save();
       ctx.globalAlpha = state.wmOpacity / 100;
       ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
@@ -617,11 +716,11 @@
       if (state.wmPos === 'bl') { bx = pad; by = dh - boxH - pad; }
       if (state.wmPos === 'br') { bx = dw - boxW - pad; by = dh - boxH - pad; }
 
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.fillStyle = isDarkColor(state.wmColor) ? 'rgba(255,255,255,0.68)' : 'rgba(0,0,0,0.42)';
       drawRoundedRect(ctx, bx, by, boxW, boxH, Math.max(4, Math.round(fontSize * 0.25)));
       ctx.fill();
 
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = state.wmColor;
       ctx.textBaseline = 'middle';
       ctx.fillText(text, bx + fontSize * 0.35, by + boxH / 2 + 1);
       ctx.restore();
@@ -639,12 +738,12 @@
     });
   }
 
-  async function processSingleItem(item) {
+  async function processSingleItem(item, index) {
     if (!item.imgEl) {
       item.imgEl = await loadImage(item.srcUrl);
     }
     const wantJpegBg = state.format === 'image/jpeg';
-    let canvas = renderToCanvas(item, null, state.maxEdge, wantJpegBg);
+    let canvas = renderToCanvas(item, null, state.maxEdge, wantJpegBg, true);
     if (!canvas) throw new Error('Canvas unavailable');
 
     const q = state.format === 'image/png' ? undefined : state.quality / 100;
@@ -652,16 +751,15 @@
 
     // Fallback for memory-constrained mobile browsers (e.g., iOS Safari)
     if (!blob && Math.max(canvas.width, canvas.height) > 1920) {
-      canvas = renderToCanvas(item, null, 1920, wantJpegBg);
+      canvas = renderToCanvas(item, null, 1920, wantJpegBg, true);
       if (canvas) blob = await canvasToBlob(canvas, state.format, q);
     }
     if (!blob) throw new Error('Encoding failed');
 
     const actualMime = blob.type && EXT_MAP[blob.type] ? blob.type : state.format;
-    const baseName = item.name.replace(/\.[^.]+$/, '') || 'image';
     const ext = EXT_MAP[actualMime] || 'webp';
 
-    item.outName = `${baseName}_batchpix.${ext}`;
+    item.outName = formatOutName(item, index, ext);
     item.outBlob = blob;
     item.outBytes = blob.size;
     item.outW = canvas.width;
@@ -828,6 +926,15 @@
     node.style.left = pos === 'tl' || pos === 'bl' ? '6px' : '';
     node.style.right = pos === 'tr' || pos === 'br' ? '6px' : '';
     node.style.opacity = String(state.wmOpacity / 100);
+    node.style.color = state.wmColor;
+    node.style.fontSize = Math.max(8, Math.min(20, Math.round(11 * (state.wmSize / 100)))) + 'px';
+    if (isDarkColor(state.wmColor)) {
+      node.style.background = 'rgba(255,255,255,0.68)';
+      node.style.textShadow = '0 1px 3px rgba(255,255,255,0.5)';
+    } else {
+      node.style.background = 'rgba(0,0,0,0.42)';
+      node.style.textShadow = '0 1px 4px rgba(0,0,0,0.72)';
+    }
   }
 
   function createCard(item) {
@@ -1038,6 +1145,7 @@
     const edgeText = state.maxEdge > 0 ? `${state.maxEdge}px` : t.edgeOrigShort;
     el.presetSummary.textContent = `${fmtShort} ${qText} · ${edgeText} · ${ratioText}`;
     el.formatHint.textContent = t['fmtHint_' + fmtShort.toLowerCase()] || '';
+    updateRenamePreview();
   }
 
   function markDirty() {
@@ -1102,7 +1210,7 @@
         if (card) card.replaceWith(createCard(item));
 
         try {
-          await processSingleItem(item);
+          await processSingleItem(item, idx);
         } catch {
           item.status = 'error';
           item.errMsg = t.statusErr;
@@ -1180,15 +1288,46 @@
     window.prompt(t.sharePrompt, full);
   }
 
-  /* ================= Lightbox Preview ================= */
-  function openPreview(itemId) {
+  /* ================= Lightbox Preview & Before/After Slider ================= */
+  function revokePreviewUrl() {
+    if (previewAfterUrl) {
+      URL.revokeObjectURL(previewAfterUrl);
+      previewAfterUrl = null;
+    }
+  }
+
+  function setCompareVisible(active) {
+    el.modalBeforeCanvas.hidden = !active;
+    el.compareDivider.hidden = !active;
+    el.compareBadgeBefore.hidden = !active;
+    el.compareBadgeAfter.hidden = !active;
+    el.compareRange.hidden = !active;
+    el.compareHint.textContent = active ? msg().baHint : msg().baPreviewOnly;
+  }
+
+  function applyCompareSplit(pct) {
+    const clamped = Math.max(0, Math.min(100, Number(pct)));
+    el.compareStage.style.setProperty('--split', clamped + '%');
+    el.compareRange.value = String(clamped);
+  }
+
+  async function openPreview(itemId) {
     const item = state.items.find((x) => x.id === itemId);
     if (!item || !item.imgEl) return;
+    const token = ++previewToken;
+    revokePreviewUrl();
     state.previewId = itemId;
-    renderToCanvas(item, el.modalCanvas, Math.min(960, state.maxEdge || 960), state.format === 'image/jpeg');
+    const t = msg();
+    const hasOutput = item.status === 'done' && item.outBlob;
+
+    // Render base preview immediately (crop + watermark)
+    renderToCanvas(item, el.modalCanvas, Math.min(960, state.maxEdge || 960), state.format === 'image/jpeg', true);
+    setCompareVisible(false);
+    applyCompareSplit(50);
+
     const dims = computeTargetDims(item.origW, item.origH);
     const shownMime = item.actualMime || state.format;
-    const sizeInfo = item.status === 'done' && item.outBytes !== null
+    const sizeInfo = hasOutput
       ? `${formatBytes(item.origBytes)} → ${formatBytes(item.outBytes)}`
       : `${formatBytes(item.origBytes)} → ~${formatBytes(estimateCompressedBytes(item))}`;
     el.modalTitle.textContent = item.name;
@@ -1199,6 +1338,38 @@
     el.modalPrev.disabled = idx <= 0;
     el.modalNext.disabled = idx >= state.items.length - 1;
     el.previewModal.hidden = false;
+
+    if (hasOutput) {
+      const objUrl = URL.createObjectURL(item.outBlob);
+      previewAfterUrl = objUrl;
+      try {
+        const afterImg = await loadImage(objUrl);
+        if (token !== previewToken) return;
+        const previewEdge = Math.min(960, item.outW || 960, item.outH || 960, state.maxEdge || 960);
+        const targetEdge = Math.min(960, Math.max(item.outW || 0, item.outH || 0) || previewEdge);
+        // Draw pixel-aligned Before (cropped original, no watermark) & After (real decoded compressed blob)
+        renderToCanvas(item, el.modalBeforeCanvas, targetEdge, false, false);
+        const bw = el.modalBeforeCanvas.width;
+        const bh = el.modalBeforeCanvas.height;
+        el.modalCanvas.width = bw;
+        el.modalCanvas.height = bh;
+        const actx = el.modalCanvas.getContext('2d');
+        if (actx) {
+          actx.clearRect(0, 0, bw, bh);
+          actx.imageSmoothingEnabled = true;
+          actx.imageSmoothingQuality = 'high';
+          actx.drawImage(afterImg, 0, 0, bw, bh);
+        }
+        el.compareBadgeBefore.textContent = `${t.baBefore} · ${formatBytes(item.origBytes)}`;
+        el.compareBadgeAfter.textContent = `${t.baAfter} · ${formatBytes(item.outBytes)}`;
+        setCompareVisible(true);
+      } catch {
+        if (token === previewToken) {
+          revokePreviewUrl();
+          setCompareVisible(false);
+        }
+      }
+    }
   }
 
   function stepPreview(delta) {
@@ -1210,6 +1381,9 @@
   }
 
   function closePreview() {
+    previewToken++;
+    revokePreviewUrl();
+    setCompareVisible(false);
     el.previewModal.hidden = true;
     state.previewId = null;
   }
@@ -1341,6 +1515,53 @@
       markDirty();
     });
 
+    el.wmColorGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.swatch-btn');
+      if (!btn) return;
+      state.wmColor = btn.dataset.color.toUpperCase();
+      syncControlsToState();
+      markDirty();
+    });
+
+    el.wmColorPicker.addEventListener('input', () => {
+      const val = el.wmColorPicker.value;
+      if (/^#[0-9a-f]{6}$/i.test(val)) {
+        state.wmColor = val.toUpperCase();
+        syncControlsToState();
+        markDirty();
+      }
+    });
+
+    el.wmSize.addEventListener('input', () => {
+      state.wmSize = Number(el.wmSize.value);
+      el.wmSizeVal.textContent = state.wmSize + '%';
+      markDirty();
+    });
+
+    el.renameToggle.addEventListener('change', () => {
+      state.renameEnabled = el.renameToggle.checked;
+      el.renameFields.hidden = !state.renameEnabled;
+      updateRenamePreview();
+      markDirty();
+    });
+
+    el.renamePrefix.addEventListener('input', () => {
+      state.renamePrefix = el.renamePrefix.value.slice(0, 24);
+      updateRenamePreview();
+      markDirty();
+    });
+
+    el.renameStart.addEventListener('input', () => {
+      const n = Math.floor(Number(el.renameStart.value));
+      state.renameStart = Number.isFinite(n) ? Math.max(0, Math.min(9999, n)) : 1;
+      updateRenamePreview();
+      markDirty();
+    });
+
+    el.compareRange.addEventListener('input', () => {
+      applyCompareSplit(el.compareRange.value);
+    });
+
     el.btnRunBatch.addEventListener('click', runBatch);
     el.btnStopBatch.addEventListener('click', () => { state.cancelRequested = true; });
     el.btnShareResult.addEventListener('click', shareResult);
@@ -1397,6 +1618,7 @@
     document.addEventListener('keydown', (e) => {
       if (!el.previewModal.hidden) {
         if (e.key === 'Escape') closePreview();
+        if (e.target === el.compareRange && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
         if (e.key === 'ArrowLeft') stepPreview(-1);
         if (e.key === 'ArrowRight') stepPreview(1);
       }
