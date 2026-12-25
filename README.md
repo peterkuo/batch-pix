@@ -2,7 +2,7 @@
 
 [Open BatchPix](https://peterkuo.github.io/batch-pix/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-**BatchPix** (`v002 · Beta`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
+**BatchPix** (`v003 · Beta`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
 
 ## Key features
 
@@ -20,7 +20,7 @@
 
 BatchPix supports **all 18 languages** across both tool-specific UI copy and shared app chrome (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `pt`, `fr`, `de`, `it`, `ru`, `tr`, `ar`, `hi`, `bn`, `id`, `vi`, `th`), including RTL layout for Arabic. `tools/directory-names.json` also includes all 18 localized directory names.
 
-The `Beta` label remains in `v002` pending physical iPhone/Android 100+ 4K photo stress tests and cross-platform Chinese-filename ZIP extraction verification.
+The `Beta` label remains in `v003` pending physical iPhone/Android 100+ 4K photo stress tests and cross-platform Chinese-filename ZIP extraction verification.
 
 Automatic mode uses the browser’s primary language or English if unsupported. Your chosen language and compression preferences are stored locally in `localStorage`.
 

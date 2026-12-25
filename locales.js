@@ -128,7 +128,14 @@ const messages = {
     "helpFormats": "**WebP** produces the smallest files for web and social media. **JPEG** uses a white background for transparent images. **PNG** keeps lossless transparency.",
     "helpMemory": "Processing runs 3 images at a time to save memory. **1920 px** is recommended to stay safely below the iOS Safari canvas pixel limit.",
     "helpPrivacy": "All images stay **100% inside your browser** with zero cloud uploads. Your format and watermark preferences are saved locally in this browser.",
-    "moreApps": "View more apps by TaiOne ↗"
+    "moreApps": "View more apps by TaiOne ↗",
+    "shareApp": "Share this app",
+    "shareAppText": "BatchPix — compress, crop, watermark & ZIP 100+ images locally with zero uploads.",
+    "toastCopiedLink": "App link copied!",
+    "btnUndo": "Undo",
+    "errorTitle": "Something went wrong.",
+    "errorReset": "Reset settings",
+    "errorReload": "Reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -257,7 +264,14 @@ const messages = {
     "helpFormats": "**WebP** 體積最小；**JPEG** 會自動把透明底填成白色；**PNG** 保留無損與透明背景。",
     "helpMemory": "每次以 3 張併發處理以降低記憶體佔用；預設 **1920 px** 最長邊可避免超過 iOS Safari 的畫布像素上限。",
     "helpPrivacy": "所有圖片 **100% 留在本機瀏覽器**，絕不上傳雲端；格式與浮水印偏好會保存在此瀏覽器中。",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗"
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "shareApp": "分享這個工具",
+    "shareAppText": "BatchPix — 免上傳、無 20 張上限，在瀏覽器本機批次壓縮、裁切、加浮水印與打包 ZIP。",
+    "toastCopiedLink": "已複製連結！",
+    "btnUndo": "復原",
+    "errorTitle": "發生未預期的錯誤。",
+    "errorReset": "重設設定",
+    "errorReload": "重新載入"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -386,7 +400,14 @@ const messages = {
     "helpFormats": "**WebP** 体积最小；**JPEG** 会自动将透明背景填为白色；**PNG** 保留无损与透明通道。",
     "helpMemory": "每次并发处理 3 张以降低内存占用；建议默认 **1920 px** 最长边，避免超过 iOS Safari 画布像素上限。",
     "helpPrivacy": "所有图片 **100% 留在本地浏览器**，绝不上传云端；格式与水印偏好会保存在当前浏览器中。",
-    "moreApps": "查看 TaiOne 的其他应用 ↗"
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "shareApp": "分享这个工具",
+    "shareAppText": "BatchPix — 零上传、无 20 张上限，在浏览器本地批量压缩、裁切、加水印并打包 ZIP。",
+    "toastCopiedLink": "已复制链接！",
+    "btnUndo": "撤销",
+    "errorTitle": "发生未预期的错误。",
+    "errorReset": "重置设置",
+    "errorReload": "重新加载"
   },
   "ja": {
     "name": "日本語",
@@ -515,7 +536,14 @@ const messages = {
     "helpFormats": "**WebP** は最小サイズ。**JPEG** は透過背景を白で塗りつぶします。**PNG** は可逆・透過を維持します。",
     "helpMemory": "メモリ節約のため 3 枚ずつ並列処理します。iOS Safari の制限を避けるため **1920 px** を推奨します。",
     "helpPrivacy": "画像は **100% ブラウザ内**に留まり、外部送信されません。形式と透かしの設定はこのブラウザに保存されます。",
-    "moreApps": "TaiOne の他のアプリを見る ↗"
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "shareApp": "このアプリを共有",
+    "shareAppText": "BatchPix — アップロード不要・枚数無制限で、ブラウザ内で一括圧縮・トリミング・透かし・ZIP化。",
+    "toastCopiedLink": "リンクをコピーしました！",
+    "btnUndo": "元に戻す",
+    "errorTitle": "予期しないエラーが発生しました。",
+    "errorReset": "設定をリセット",
+    "errorReload": "再読み込み"
   },
   "ko": {
     "name": "한국어",
@@ -644,7 +672,14 @@ const messages = {
     "helpFormats": "**WebP**는 용량이 가장 작습니다. **JPEG**는 투명 배경을 흰색으로 채웁니다. **PNG**는 무손실과 투명을 유지합니다.",
     "helpMemory": "메모리 절약을 위해 한 번에 3장씩 병렬 처리합니다. iOS Safari 제한을 피하려면 **1920 px**를 권장합니다.",
     "helpPrivacy": "모든 이미지는 **100% 브라우저 내부**에만 머무르며 외부로 업로드되지 않습니다. 형식과 워터마크 설정은 이 브라우저에 저장됩니다.",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗"
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "shareApp": "이 앱 공유하기",
+    "shareAppText": "BatchPix — 업로드 없이 브라우저에서 100장 이상 일괄 압축, 자르기, 워터마크, ZIP 저장.",
+    "toastCopiedLink": "링크가 복사되었습니다!",
+    "btnUndo": "실행 취소",
+    "errorTitle": "예기치 않은 오류가 발생했습니다.",
+    "errorReset": "설정 초기화",
+    "errorReload": "새로고침"
   },
   "es": {
     "name": "Español",
@@ -773,7 +808,14 @@ const messages = {
     "helpFormats": "**WebP** logra el menor tamaño. **JPEG** rellena fondos transparentes en blanco. **PNG** conserva transparencia sin pérdida.",
     "helpMemory": "Procesa 3 imágenes a la vez para ahorrar memoria. Se recomienda **1920 px** para respetar el límite de canvas en iOS Safari.",
     "helpPrivacy": "Todas las imágenes permanecen **100% en tu navegador**, sin subidas. Tus ajustes se guardan localmente.",
-    "moreApps": "Ver más apps de TaiOne ↗"
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "shareApp": "Compartir esta app",
+    "shareAppText": "BatchPix — comprime, recorta, añade marcas de agua y crea ZIP de más de 100 imágenes localmente.",
+    "toastCopiedLink": "¡Enlace copiado!",
+    "btnUndo": "Deshacer",
+    "errorTitle": "Algo salió mal.",
+    "errorReset": "Restablecer ajustes",
+    "errorReload": "Recargar"
   },
   "pt": {
     "name": "Português",
@@ -902,7 +944,14 @@ const messages = {
     "helpFormats": "**WebP** gera arquivos menores. **JPEG** preenche transparências com branco. **PNG** mantém transparência sem perdas.",
     "helpMemory": "Processa 3 imagens por vez para economizar memória. Recomenda-se **1920 px** para evitar o limite de canvas do iOS Safari.",
     "helpPrivacy": "As imagens ficam **100% no seu navegador**, sem envio à nuvem. Suas preferências são salvas localmente.",
-    "moreApps": "Ver mais apps da TaiOne ↗"
+    "moreApps": "Ver mais apps da TaiOne ↗",
+    "shareApp": "Compartilhar este app",
+    "shareAppText": "BatchPix — comprima, corte, aplique marca d’água e compacte em ZIP mais de 100 imagens localmente.",
+    "toastCopiedLink": "Link copiado!",
+    "btnUndo": "Desfazer",
+    "errorTitle": "Algo deu errado.",
+    "errorReset": "Redefinir ajustes",
+    "errorReload": "Recarregar"
   },
   "fr": {
     "name": "Français",
@@ -1031,7 +1080,14 @@ const messages = {
     "helpFormats": "**WebP** donne les fichiers les plus légers. **JPEG** remplit la transparence en blanc. **PNG** garde la transparence sans perte.",
     "helpMemory": "Traitement par lots de 3 pour limiter la mémoire. **1920 px** est conseillé pour éviter la limite canvas d’iOS Safari.",
     "helpPrivacy": "Vos images restent **100% dans votre navigateur**, sans envoi cloud. Vos préférences sont stockées localement.",
-    "moreApps": "Voir d’autres applis de TaiOne ↗"
+    "moreApps": "Voir d’autres applis de TaiOne ↗",
+    "shareApp": "Partager cette app",
+    "shareAppText": "BatchPix — compressez, recadrez, ajoutez un filigrane et archivez 100+ images en local sans envoi.",
+    "toastCopiedLink": "Lien copié !",
+    "btnUndo": "Annuler",
+    "errorTitle": "Une erreur est survenue.",
+    "errorReset": "Réinitialiser",
+    "errorReload": "Recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -1160,7 +1216,14 @@ const messages = {
     "helpFormats": "**WebP** erzeugt die kleinsten Dateien. **JPEG** füllt Transparenz weiß. **PNG** bewahrt Transparenz verlustfrei.",
     "helpMemory": "Es werden 3 Bilder parallel verarbeitet, um Speicher zu sparen. **1920 px** schützt vor dem iOS-Safari-Canvas-Limit.",
     "helpPrivacy": "Alle Bilder bleiben **100% im Browser** ohne Cloud-Upload. Einstellungen werden lokal gespeichert.",
-    "moreApps": "Weitere Apps von TaiOne ↗"
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "shareApp": "Diese App teilen",
+    "shareAppText": "BatchPix — über 100 Bilder lokal im Browser komprimieren, zuschneiden, mit Wasserzeichen versehen und als ZIP laden.",
+    "toastCopiedLink": "Link kopiert!",
+    "btnUndo": "Rückgängig",
+    "errorTitle": "Etwas ist schiefgelaufen.",
+    "errorReset": "Einstellungen zurücksetzen",
+    "errorReload": "Neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -1289,7 +1352,14 @@ const messages = {
     "helpFormats": "**WebP** offre file più leggeri. **JPEG** riempie la trasparenza in bianco. **PNG** mantiene la trasparenza senza perdita.",
     "helpMemory": "Elabora 3 immagini per volta per risparmiare memoria. **1920 px** è consigliato per restare sotto il limite canvas di iOS Safari.",
     "helpPrivacy": "Le immagini restano **100% nel tuo browser**, senza invii cloud. Le preferenze sono salvate in locale.",
-    "moreApps": "Scopri altre app di TaiOne ↗"
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "shareApp": "Condividi questa app",
+    "shareAppText": "BatchPix — comprimi, ritaglia, applica filigrane e crea ZIP di oltre 100 immagini localmente.",
+    "toastCopiedLink": "Link copiato!",
+    "btnUndo": "Annulla",
+    "errorTitle": "Qualcosa è andato storto.",
+    "errorReset": "Reimposta impostazioni",
+    "errorReload": "Ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -1418,7 +1488,14 @@ const messages = {
     "helpFormats": "**WebP** даёт наименьший размер. **JPEG** заливает прозрачность белым. **PNG** сохраняет прозрачность без потерь.",
     "helpMemory": "Обрабатывается по 3 фото одновременно для экономии памяти. **1920 px** помогает не превышать лимит canvas в iOS Safari.",
     "helpPrivacy": "Все изображения остаются **на 100% в браузере** без загрузок в сеть. Настройки хранятся локально.",
-    "moreApps": "Другие приложения TaiOne ↗"
+    "moreApps": "Другие приложения TaiOne ↗",
+    "shareApp": "Поделиться приложением",
+    "shareAppText": "BatchPix — сжимайте, обрезайте, добавляйте водяные знаки и упаковывайте в ZIP 100+ фото локально.",
+    "toastCopiedLink": "Ссылка скопирована!",
+    "btnUndo": "Отменить",
+    "errorTitle": "Произошла ошибка.",
+    "errorReset": "Сбросить настройки",
+    "errorReload": "Перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -1547,7 +1624,14 @@ const messages = {
     "helpFormats": "**WebP** en küçük boyutu verir. **JPEG** şeffaf alanları beyazla doldurur. **PNG** kayıpsız şeffaflığı korur.",
     "helpMemory": "Bellek tasarrufu için aynı anda 3 görsel işlenir. iOS Safari canvas sınırına takılmamak için **1920 px** önerilir.",
     "helpPrivacy": "Tüm görseller **%100 tarayıcınızda kalır**, buluta yüklenmez. Tercihleriniz yerelde saklanır.",
-    "moreApps": "TaiOne’ın diğer uygulamaları ↗"
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "shareApp": "Bu uygulamayı paylaş",
+    "shareAppText": "BatchPix — yükleme yapmadan tarayıcıda 100+ görseli sıkıştır, kırp, filigran ekle ve ZIP olarak indir.",
+    "toastCopiedLink": "Bağlantı kopyalandı!",
+    "btnUndo": "Geri al",
+    "errorTitle": "Bir sorun oluştu.",
+    "errorReset": "Ayarları sıfırla",
+    "errorReload": "Yeniden yükle"
   },
   "ar": {
     "name": "العربية",
@@ -1676,7 +1760,14 @@ const messages = {
     "helpFormats": "**WebP** يعطي أصغر حجم. **JPEG** يملأ الخلفية الشفافة بالأبيض. **PNG** يحافظ على الشفافية بلا فقد.",
     "helpMemory": "تتم معالجة 3 صور معاً لتوفير الذاكرة. يُوصى بـ **1920 px** لتجنب حد اللوحة في iOS Safari.",
     "helpPrivacy": "تبقى جميع الصور **100% داخل متصفحك** دون رفع للسحابة. تُحفظ تفضيلاتك محلياً.",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗"
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "shareApp": "مشاركة هذا التطبيق",
+    "shareAppText": "BatchPix — اضغط وقُص وأضف علامة مائية واجمع أكثر من 100 صورة في ZIP محليًا دون رفع.",
+    "toastCopiedLink": "تم نسخ الرابط!",
+    "btnUndo": "تراجع",
+    "errorTitle": "حدث خطأ غير متوقع.",
+    "errorReset": "إعادة تعيين الإعدادات",
+    "errorReload": "إعادة التحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1805,7 +1896,14 @@ const messages = {
     "helpFormats": "**WebP** सबसे छोटी फ़ाइल बनाता है। **JPEG** पारदर्शी हिस्से को सफ़ेद करता है। **PNG** लॉसलेस पारदर्शिता रखता है।",
     "helpMemory": "मेमोरी बचाने के लिए एक साथ 3 इमेज प्रोसेस होती हैं। iOS Safari सीमा के लिए **1920 px** अनुशंसित है।",
     "helpPrivacy": "सभी इमेज **100% आपके ब्राउज़र के अंदर** रहती हैं, कोई अपलोड नहीं। सेटिंग्स लोकल सेव होती हैं।",
-    "moreApps": "TaiOne के और ऐप देखें ↗"
+    "moreApps": "TaiOne के और ऐप देखें ↗",
+    "shareApp": "इस ऐप को शेयर करें",
+    "shareAppText": "BatchPix — बिना अपलोड किए ब्राउज़र में ही 100+ फ़ोटो को कंप्रेस, क्रॉप, वॉटरमार्क और ZIP करें।",
+    "toastCopiedLink": "लिंक कॉपी हो गया!",
+    "btnUndo": "पूर्ववत करें",
+    "errorTitle": "कुछ गलत हो गया।",
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "errorReload": "रीलोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1934,7 +2032,14 @@ const messages = {
     "helpFormats": "**WebP** সবচেয়ে ছোট ফাইল দেয়। **JPEG** স্বচ্ছ অংশ সাদা করে। **PNG** লসলেস স্বচ্ছতা ধরে রাখে।",
     "helpMemory": "মেমোরি বাঁচাতে একসাথে ৩টি ছবি প্রসেস হয়। iOS Safari সীমার জন্য **1920 px** সুপারিশ করা হয়।",
     "helpPrivacy": "সব ছবি **১০০% ব্রাউজারের ভেতরেই** থাকে, কোনো ক্লাউড আপলোড নেই। সেটিংস লোকালে সংরক্ষিত হয়।",
-    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗"
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন",
+    "shareAppText": "BatchPix — আপলোড ছাড়াই ব্রাউজারেই ১০০+ ছবি কমপ্রেস, ক্রপ, ওয়াটারমার্ক ও ZIP করুন।",
+    "toastCopiedLink": "লিংক কপি হয়েছে!",
+    "btnUndo": "পূর্বাবস্থায় ফেরান",
+    "errorTitle": "কিছু ভুল হয়েছে।",
+    "errorReset": "সেটিংস রিসেট করুন",
+    "errorReload": "রিলোড করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2063,7 +2168,14 @@ const messages = {
     "helpFormats": "**WebP** menghasilkan ukuran terkecil. **JPEG** mengisi latar transparan dengan putih. **PNG** menjaga transparansi lossless.",
     "helpMemory": "Memproses 3 gambar sekaligus demi hemat memori. Disarankan **1920 px** agar aman di bawah batas canvas iOS Safari.",
     "helpPrivacy": "Semua gambar **100% tetap di browser Anda** tanpa unggahan cloud. Preferensi disimpan secara lokal.",
-    "moreApps": "Lihat aplikasi TaiOne lainnya ↗"
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "shareApp": "Bagikan aplikasi ini",
+    "shareAppText": "BatchPix — kompres, potong, beri watermark, dan ZIP 100+ gambar secara lokal tanpa unggah.",
+    "toastCopiedLink": "Tautan disalin!",
+    "btnUndo": "Urungkan",
+    "errorTitle": "Terjadi kesalahan.",
+    "errorReset": "Reset pengaturan",
+    "errorReload": "Muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2192,7 +2304,14 @@ const messages = {
     "helpFormats": "**WebP** cho dung lượng nhỏ nhất. **JPEG** tô nền trắng cho ảnh trong suốt. **PNG** giữ độ trong suốt không mất nét.",
     "helpMemory": "Xử lý 3 ảnh cùng lúc để tiết kiệm bộ nhớ. Nên chọn **1920 px** để tránh giới hạn canvas của iOS Safari.",
     "helpPrivacy": "Mọi ảnh **ở lại 100% trong trình duyệt**, không gửi lên máy chủ. Cài đặt được lưu cục bộ.",
-    "moreApps": "Xem thêm ứng dụng của TaiOne ↗"
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareAppText": "BatchPix — nén, cắt, đóng dấu bản quyền và tạo ZIP hơn 100 ảnh ngay trên trình duyệt, không tải lên.",
+    "toastCopiedLink": "Đã sao chép liên kết!",
+    "btnUndo": "Hoàn tác",
+    "errorTitle": "Đã xảy ra lỗi.",
+    "errorReset": "Đặt lại cài đặt",
+    "errorReload": "Tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -2321,7 +2440,14 @@ const messages = {
     "helpFormats": "**WebP** ให้ไฟล์เล็กที่สุด **JPEG** เติมพื้นหลังโปร่งใสเป็นสีขาว **PNG** คงความโปร่งใสแบบไม่เสียคุณภาพ",
     "helpMemory": "ประมวลผลทีละ 3 รูปเพื่อประหยัดหน่วยความจำ แนะนำ **1920 px** เพื่อเลี่ยงขีดจำกัด canvas บน iOS Safari",
     "helpPrivacy": "รูปทั้งหมด **อยู่ในเบราว์เซอร์ 100%** ไม่อัปโหลดขึ้นคลาวด์ ค่าที่ตั้งจะบันทึกไว้ในเครื่อง",
-    "moreApps": "ดูแอปอื่นของ TaiOne ↗"
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "shareApp": "แชร์แอปนี้",
+    "shareAppText": "BatchPix — บีบอัด ครอป ใส่ลายน้ำ และรวม ZIP มากกว่า 100 รูปในเครื่องโดยไม่อัปโหลด",
+    "toastCopiedLink": "คัดลอกลิงก์แล้ว!",
+    "btnUndo": "เลิกทำ",
+    "errorTitle": "เกิดข้อผิดพลาดบางอย่าง",
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "errorReload": "โหลดใหม่"
   }
 };
 

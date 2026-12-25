@@ -361,3 +361,24 @@ test('v002 controls (before/after slider, batch rename, watermark color/size) ex
     assert.ok(ids.includes(id), 'Missing control id: ' + id);
   }
 });
+
+test('R2 compliance: OG tags, R053 help-top share, design tokens, schemaVersion and error escape hatch', () => {
+  const page = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(page, new RegExp(`property="${prop}"\\s+content="[^"]+"`), 'Missing ' + prop);
+  }
+  assert.match(page, /<dialog\b[^>]*id="helpDialog"[\s\S]*?id="helpShare"[\s\S]*?<\/dialog>/);
+  for (const id of ['toastMsg', 'toastAction', 'errorBanner', 'btnErrorReset', 'btnErrorReload']) {
+    assert.ok(page.includes(`id="${id}"`), 'Missing R2 id: ' + id);
+  }
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing design token: ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(js, /SETTINGS_SCHEMA_VERSION\s*=\s*\d+/);
+  assert.match(js, /schemaVersion:\s*SETTINGS_SCHEMA_VERSION/);
+  assert.match(js, /addEventListener\('error'/);
+  assert.match(js, /addEventListener\('unhandledrejection'/);
+});

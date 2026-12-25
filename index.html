@@ -6,6 +6,11 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#111318">
   <meta name="description" content="BatchPix — Compress, crop, watermark, and ZIP 100+ images locally in your browser with zero uploads and no 20-file limit.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BatchPix — Local Batch Image Compressor &amp; Cropper">
+  <meta property="og:description" content="Compress, crop, watermark, and ZIP 100+ images locally in your browser with zero uploads and no 20-file limit.">
+  <meta property="og:url" content="https://peterkuo.github.io/batch-pix/">
+  <meta property="og:image" content="https://peterkuo.github.io/batch-pix/icons/app-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BatchPix">
   <title>BatchPix — Local Batch Image Compressor &amp; Cropper</title>
@@ -301,6 +306,16 @@
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
     <div class="dialog-body">
+      <button id="helpShare" class="help-share-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        <span data-text="shareApp">Share this app</span>
+      </button>
       <p data-text="helpIntro"></p>
       <p data-text="helpFormats"></p>
       <p data-text="helpMemory"></p>
@@ -334,6 +349,16 @@
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" class="toast-action" id="toastAction" hidden></button>
+  </div>
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <span data-text="errorTitle">Something went wrong.</span>
+    <div class="error-banner-actions">
+      <button type="button" class="btn-outline error-btn" id="btnErrorReset" data-text="errorReset">Reset settings</button>
+      <button type="button" class="btn-outline error-btn error-btn-primary" id="btnErrorReload" data-text="errorReload">Reload</button>
+    </div>
+  </div>
 </body>
 </html>

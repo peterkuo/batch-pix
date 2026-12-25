@@ -3,6 +3,24 @@
 (() => {
   const STORAGE_LANG = 'batch-pix.language';
   const STORAGE_SETTINGS = 'batch-pix.settings';
+  const SETTINGS_SCHEMA_VERSION = 2;
+  const SHARE_URL = 'https://peterkuo.github.io/batch-pix/';
+
+  const DEFAULT_SETTINGS = {
+    format: 'image/webp',
+    quality: 80,
+    maxEdge: 1920,
+    ratio: 'orig',
+    wmEnabled: true,
+    wmText: '@MyShop',
+    wmPos: 'br',
+    wmOpacity: 75,
+    wmColor: '#FFFFFF',
+    wmSize: 100,
+    renameEnabled: false,
+    renamePrefix: 'photo',
+    renameStart: 1
+  };
 
   const RATIO_MAP = {
     'orig': null,
@@ -44,6 +62,11 @@
 
   let previewToken = 0;
   let previewAfterUrl = null;
+  let lastPreviewTrigger = null;
+  let pendingClear = null;
+  let pendingClearTimer = null;
+  let toastActionFn = null;
+  let errorShown = false;
 
   // Exposed for site.js update reload guard
   window.canBatchPixReload = () => !state.isProcessing && !state.items.some((it) => !it.isDemo);
@@ -53,6 +76,7 @@
     language: $('language'),
     help: $('help'),
     helpDialog: $('helpDialog'),
+    helpShare: $('helpShare'),
     version: $('version'),
     dropzone: $('dropzone'),
     fileInput: $('fileInput'),
@@ -115,7 +139,12 @@
     modalPrev: $('modalPrev'),
     modalNext: $('modalNext'),
     modalClose: $('modalClose'),
-    toast: $('toast')
+    toast: $('toast'),
+    toastMsg: $('toastMsg'),
+    toastAction: $('toastAction'),
+    errorBanner: $('errorBanner'),
+    btnErrorReset: $('btnErrorReset'),
+    btnErrorReload: $('btnErrorReload')
   };
 
   function msg() {
@@ -123,11 +152,32 @@
   }
 
   let toastTimer = null;
-  function showToast(text) {
-    el.toast.textContent = text;
+  function showToast(text, duration = 1800, action = null) {
+    el.toastMsg.textContent = text;
+    if (action && typeof action.onClick === 'function' && action.label) {
+      toastActionFn = action.onClick;
+      el.toastAction.textContent = action.label;
+      el.toastAction.hidden = false;
+      el.toast.classList.add('has-action');
+    } else {
+      toastActionFn = null;
+      el.toastAction.hidden = true;
+      el.toast.classList.remove('has-action');
+    }
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 3200);
+    toastTimer = setTimeout(() => {
+      el.toast.classList.remove('show', 'has-action');
+      toastActionFn = null;
+    }, duration);
+  }
+
+  function showErrorBanner(err) {
+    const text = String((err && (err.message || err)) || '');
+    if (text.includes('ResizeObserver loop')) return;
+    if (errorShown || !el.errorBanner) return;
+    errorShown = true;
+    el.errorBanner.hidden = false;
   }
 
   function formatBytes(bytes) {
@@ -141,32 +191,39 @@
   }
 
   /* ================= Settings & Language Persistence ================= */
+  function resetSettingsToDefaults() {
+    Object.assign(state, DEFAULT_SETTINGS);
+  }
+
   function loadSettings() {
     try {
       const raw = localStorage.getItem(STORAGE_SETTINGS);
       if (!raw) return;
       const saved = JSON.parse(raw);
-      if (saved && typeof saved === 'object') {
-        if (['image/webp', 'image/jpeg', 'image/png'].includes(saved.format)) state.format = saved.format;
-        if (Number.isInteger(saved.quality) && saved.quality >= 50 && saved.quality <= 95) state.quality = saved.quality;
-        if ([0, 1280, 1920, 2560].includes(saved.maxEdge)) state.maxEdge = saved.maxEdge;
-        if (Object.hasOwn(RATIO_MAP, saved.ratio)) state.ratio = saved.ratio;
-        if (typeof saved.wmEnabled === 'boolean') state.wmEnabled = saved.wmEnabled;
-        if (typeof saved.wmText === 'string') state.wmText = saved.wmText.slice(0, 32);
-        if (['tl', 'tr', 'bl', 'br'].includes(saved.wmPos)) state.wmPos = saved.wmPos;
-        if (Number.isInteger(saved.wmOpacity) && saved.wmOpacity >= 15 && saved.wmOpacity <= 100) state.wmOpacity = saved.wmOpacity;
-        if (typeof saved.wmColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.wmColor)) state.wmColor = saved.wmColor.toUpperCase();
-        if (Number.isInteger(saved.wmSize) && saved.wmSize >= 50 && saved.wmSize <= 180) state.wmSize = saved.wmSize;
-        if (typeof saved.renameEnabled === 'boolean') state.renameEnabled = saved.renameEnabled;
-        if (typeof saved.renamePrefix === 'string') state.renamePrefix = saved.renamePrefix.slice(0, 24);
-        if (Number.isInteger(saved.renameStart) && saved.renameStart >= 0 && saved.renameStart <= 9999) state.renameStart = saved.renameStart;
-      }
-    } catch { /* ignore storage restrictions */ }
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+      // Gracefully migrate legacy v1 records (no schemaVersion) or current v2 records
+      const schemaVer = Number.isInteger(saved.schemaVersion) ? saved.schemaVersion : 1;
+      if (schemaVer > SETTINGS_SCHEMA_VERSION) return;
+      if (['image/webp', 'image/jpeg', 'image/png'].includes(saved.format)) state.format = saved.format;
+      if (Number.isInteger(saved.quality) && saved.quality >= 50 && saved.quality <= 95) state.quality = saved.quality;
+      if ([0, 1280, 1920, 2560].includes(saved.maxEdge)) state.maxEdge = saved.maxEdge;
+      if (Object.hasOwn(RATIO_MAP, saved.ratio)) state.ratio = saved.ratio;
+      if (typeof saved.wmEnabled === 'boolean') state.wmEnabled = saved.wmEnabled;
+      if (typeof saved.wmText === 'string') state.wmText = saved.wmText.slice(0, 32);
+      if (['tl', 'tr', 'bl', 'br'].includes(saved.wmPos)) state.wmPos = saved.wmPos;
+      if (Number.isInteger(saved.wmOpacity) && saved.wmOpacity >= 15 && saved.wmOpacity <= 100) state.wmOpacity = saved.wmOpacity;
+      if (typeof saved.wmColor === 'string' && /^#[0-9a-f]{6}$/i.test(saved.wmColor)) state.wmColor = saved.wmColor.toUpperCase();
+      if (Number.isInteger(saved.wmSize) && saved.wmSize >= 50 && saved.wmSize <= 180) state.wmSize = saved.wmSize;
+      if (typeof saved.renameEnabled === 'boolean') state.renameEnabled = saved.renameEnabled;
+      if (typeof saved.renamePrefix === 'string') state.renamePrefix = saved.renamePrefix.slice(0, 24);
+      if (Number.isInteger(saved.renameStart) && saved.renameStart >= 0 && saved.renameStart <= 9999) state.renameStart = saved.renameStart;
+    } catch { /* ignore storage restrictions or corrupt JSON */ }
   }
 
   function saveSettings() {
     try {
       localStorage.setItem(STORAGE_SETTINGS, JSON.stringify({
+        schemaVersion: SETTINGS_SCHEMA_VERSION,
         format: state.format,
         quality: state.quality,
         maxEdge: state.maxEdge,
@@ -275,20 +332,26 @@
 
   function syncControlsToState() {
     el.formatGroup.querySelectorAll('.seg-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.fmt === state.format);
+      const active = btn.dataset.fmt === state.format;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
     el.qualitySlider.value = String(state.quality);
     el.qualitySlider.disabled = state.format === 'image/png';
     el.qualityVal.textContent = state.format === 'image/png' ? msg().lossless : state.quality + '%';
     el.maxEdgeSelect.value = String(state.maxEdge);
     el.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.ratio === state.ratio);
+      const active = btn.dataset.ratio === state.ratio;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
     el.wmToggle.checked = state.wmEnabled;
     el.wmFields.classList.toggle('disabled', !state.wmEnabled);
     el.wmText.value = state.wmText;
     el.wmPosGrid.querySelectorAll('.pos-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.pos === state.wmPos);
+      const active = btn.dataset.pos === state.wmPos;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
     el.wmOpacity.value = String(state.wmOpacity);
     el.wmOpacityVal.textContent = state.wmOpacity + '%';
@@ -297,6 +360,7 @@
     el.wmColorGroup.querySelectorAll('.swatch-btn').forEach((btn) => {
       const hit = btn.dataset.color.toUpperCase() === normColor;
       btn.classList.toggle('active', hit);
+      btn.setAttribute('aria-pressed', String(hit));
       if (hit) matchedSwatch = true;
     });
     el.wmColorPicker.value = normColor.toLowerCase();
@@ -352,17 +416,48 @@
     item.actualMime = null;
   }
 
+  function finalizePendingClear() {
+    clearTimeout(pendingClearTimer);
+    pendingClearTimer = null;
+    if (!pendingClear) return;
+    pendingClear.items.forEach(revokeItemUrls);
+    pendingClear = null;
+  }
+
+  function restoreClearedQueue() {
+    if (!pendingClear || state.isProcessing) return;
+    clearTimeout(pendingClearTimer);
+    pendingClearTimer = null;
+    const restored = pendingClear;
+    pendingClear = null;
+    state.items.unshift(...restored.items);
+    state.allDone = restored.allDone && state.items.some((it) => it.status === 'done');
+    renderStats();
+    renderGrid();
+  }
+
   function clearQueue(silent) {
     if (state.isProcessing) {
       state.cancelRequested = true;
       return;
     }
-    state.items.forEach(revokeItemUrls);
+    finalizePendingClear();
+    if (!state.items.length) return;
+    if (silent) {
+      state.items.forEach(revokeItemUrls);
+      state.items = [];
+      state.allDone = false;
+      renderStats();
+      renderGrid();
+      return;
+    }
+    pendingClear = { items: state.items.slice(), allDone: state.allDone };
     state.items = [];
     state.allDone = false;
     renderStats();
     renderGrid();
-    if (!silent) showToast(msg().toastCleared);
+    pendingClearTimer = setTimeout(finalizePendingClear, 5200);
+    showToast(msg().toastCleared, 5000, { label: msg().btnUndo, onClick: restoreClearedQueue });
   }
 
   /* ================= Real Sample Image Generator (Zero External Assets) ================= */
@@ -522,6 +617,7 @@
   let demoLoadToken = 0;
   async function loadDemoItems(showMsg) {
     if (state.isProcessing) return;
+    finalizePendingClear();
     const token = ++demoLoadToken;
     state.items.forEach(revokeItemUrls);
     state.items = [];
@@ -617,6 +713,7 @@
     }
 
     if (newItems.length) {
+      finalizePendingClear();
       state.items.unshift(...newItems);
       state.allDone = false;
       renderStats();
@@ -1067,6 +1164,7 @@
       origSpan.textContent = formatBytes(item.origBytes);
 
       const estSpan = document.createElement('span');
+      estSpan.className = 'size-est';
       estSpan.style.color = 'var(--text-muted)';
       estSpan.textContent = `→ ~${formatBytes(estimateCompressedBytes(item))}`;
       compare.append(origSpan, estSpan);
@@ -1148,8 +1246,9 @@
     updateRenamePreview();
   }
 
-  function markDirty() {
-    if (state.allDone || state.items.some((it) => it.status === 'done' || it.status === 'error')) {
+  function markDirty(options) {
+    const hasProcessed = state.allDone || state.items.some((it) => it.status === 'done' || it.status === 'error');
+    if (hasProcessed) {
       state.allDone = false;
       state.items.forEach((it) => {
         it.status = 'ready';
@@ -1163,6 +1262,18 @@
     }
     saveSettings();
     renderStats();
+    if (!hasProcessed && options && options.live === 'watermark') {
+      el.imageGrid.querySelectorAll('.thumb-watermark').forEach(applyWmCorner);
+      return;
+    }
+    if (!hasProcessed && options && options.live === 'estimate') {
+      state.items.forEach((item) => {
+        const card = el.imageGrid.querySelector(`[data-id="${CSS.escape(item.id)}"]`);
+        const estNode = card && card.querySelector('.size-est');
+        if (estNode) estNode.textContent = `→ ~${formatBytes(estimateCompressedBytes(item))}`;
+      });
+      return;
+    }
     renderGrid();
   }
 
@@ -1237,7 +1348,7 @@
     renderGrid();
 
     if (cancelled) {
-      showToast(fmt(t.toastStopped, { done: finished, total }));
+      showToast(fmt(t.toastStopped, { done: finished, total }), 3000);
       return;
     }
 
@@ -1249,11 +1360,31 @@
       const summary = pct >= 0
         ? fmt(t.toastDone, { orig: formatBytes(origDone), after: formatBytes(afterDone), pct })
         : fmt(t.toastDoneLarger, { orig: formatBytes(origDone), after: formatBytes(afterDone), pct: Math.abs(pct) });
-      showToast(failed ? `${summary} (${fmt(t.failedCount, { n: failed })})` : summary);
+      showToast(failed ? `${summary} (${fmt(t.failedCount, { n: failed })})` : summary, 3000);
     }
   }
 
-  /* ================= Share Result ================= */
+  /* ================= Share App (R053 Help-Top) & Share Result ================= */
+  async function shareApp() {
+    const t = msg();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t.appName, text: t.shareAppText, url: SHARE_URL });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(SHARE_URL);
+        showToast(t.toastCopiedLink, 1800);
+        return;
+      } catch { /* fall through */ }
+    }
+    window.prompt(t.sharePrompt, SHARE_URL);
+  }
+
   async function shareResult() {
     const t = msg();
     const doneItems = state.items.filter((it) => it.status === 'done' && it.outBytes !== null);
@@ -1261,7 +1392,6 @@
     const origDone = doneItems.reduce((s, it) => s + it.origBytes, 0);
     const afterDone = doneItems.reduce((s, it) => s + it.outBytes, 0);
     const pct = origDone > 0 ? Math.round((1 - afterDone / origDone) * 100) : 0;
-    const shareUrl = 'https://peterkuo.github.io/batch-pix/';
     const text = fmt(t.shareText, {
       n: doneItems.length,
       orig: formatBytes(origDone),
@@ -1271,17 +1401,17 @@
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'BatchPix', text, url: shareUrl });
+        await navigator.share({ title: 'BatchPix', text, url: SHARE_URL });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    const full = `${text}\n${shareUrl}`;
+    const full = `${text}\n${SHARE_URL}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         await navigator.clipboard.writeText(full);
-        showToast(t.toastCopiedShare);
+        showToast(t.toastCopiedShare, 1800);
         return;
       } catch { /* fall through */ }
     }
@@ -1311,9 +1441,11 @@
     el.compareRange.value = String(clamped);
   }
 
-  async function openPreview(itemId) {
+  async function openPreview(itemId, triggerEl) {
     const item = state.items.find((x) => x.id === itemId);
     if (!item || !item.imgEl) return;
+    if (triggerEl !== undefined) lastPreviewTrigger = triggerEl;
+    else if (!lastPreviewTrigger) lastPreviewTrigger = document.activeElement;
     const token = ++previewToken;
     revokePreviewUrl();
     state.previewId = itemId;
@@ -1338,6 +1470,7 @@
     el.modalPrev.disabled = idx <= 0;
     el.modalNext.disabled = idx >= state.items.length - 1;
     el.previewModal.hidden = false;
+    el.modalClose.focus({ preventScroll: true });
 
     if (hasOutput) {
       const objUrl = URL.createObjectURL(item.outBlob);
@@ -1386,6 +1519,10 @@
     setCompareVisible(false);
     el.previewModal.hidden = true;
     state.previewId = null;
+    if (lastPreviewTrigger && typeof lastPreviewTrigger.focus === 'function' && lastPreviewTrigger.isConnected) {
+      lastPreviewTrigger.focus({ preventScroll: true });
+    }
+    lastPreviewTrigger = null;
   }
 
   /* ================= Event Bindings ================= */
@@ -1405,6 +1542,36 @@
     el.help.addEventListener('click', () => {
       if (typeof el.helpDialog.showModal === 'function') el.helpDialog.showModal();
       else el.helpDialog.setAttribute('open', '');
+    });
+
+    el.helpDialog.addEventListener('click', (e) => {
+      if (e.target === el.helpDialog && typeof el.helpDialog.close === 'function') el.helpDialog.close();
+    });
+
+    if (el.helpShare) el.helpShare.addEventListener('click', shareApp);
+
+    el.toastAction.addEventListener('click', () => {
+      const fn = toastActionFn;
+      toastActionFn = null;
+      clearTimeout(toastTimer);
+      el.toast.classList.remove('show', 'has-action');
+      if (fn) fn();
+    });
+
+    el.btnErrorReset.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_SETTINGS); } catch { /* ignore */ }
+      try { localStorage.removeItem(STORAGE_LANG); } catch { /* ignore */ }
+      resetSettingsToDefaults();
+      state.lang = detectLanguage(navigator.languages, navigator.language);
+      populateLanguageSelect('auto');
+      applyLanguage();
+      el.errorBanner.hidden = true;
+      errorShown = false;
+      showToast(msg().toastReset, 1800);
+    });
+
+    el.btnErrorReload.addEventListener('click', () => {
+      window.history.go(0);
     });
 
     el.btnPickFiles.addEventListener('click', (e) => { e.stopPropagation(); el.fileInput.click(); });
@@ -1474,7 +1641,7 @@
     el.qualitySlider.addEventListener('input', () => {
       state.quality = Number(el.qualitySlider.value);
       el.qualityVal.textContent = state.quality + '%';
-      markDirty();
+      markDirty({ live: 'estimate' });
     });
 
     el.maxEdgeSelect.addEventListener('change', () => {
@@ -1512,7 +1679,7 @@
     el.wmOpacity.addEventListener('input', () => {
       state.wmOpacity = Number(el.wmOpacity.value);
       el.wmOpacityVal.textContent = state.wmOpacity + '%';
-      markDirty();
+      markDirty({ live: 'watermark' });
     });
 
     el.wmColorGroup.addEventListener('click', (e) => {
@@ -1520,7 +1687,7 @@
       if (!btn) return;
       state.wmColor = btn.dataset.color.toUpperCase();
       syncControlsToState();
-      markDirty();
+      markDirty({ live: 'watermark' });
     });
 
     el.wmColorPicker.addEventListener('input', () => {
@@ -1528,14 +1695,14 @@
       if (/^#[0-9a-f]{6}$/i.test(val)) {
         state.wmColor = val.toUpperCase();
         syncControlsToState();
-        markDirty();
+        markDirty({ live: 'watermark' });
       }
     });
 
     el.wmSize.addEventListener('input', () => {
       state.wmSize = Number(el.wmSize.value);
       el.wmSizeVal.textContent = state.wmSize + '%';
-      markDirty();
+      markDirty({ live: 'watermark' });
     });
 
     el.renameToggle.addEventListener('change', () => {
@@ -1604,7 +1771,7 @@
           showToast(fmt(msg().toastDlOne, { name: item.outName }));
         }
       } else if (action === 'preview') {
-        openPreview(id);
+        openPreview(id, actionEl);
       }
     });
 
@@ -1621,8 +1788,22 @@
         if (e.target === el.compareRange && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
         if (e.key === 'ArrowLeft') stepPreview(-1);
         if (e.key === 'ArrowRight') stepPreview(1);
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        if (!el.helpDialog.open) {
+          e.preventDefault();
+          if (typeof el.helpDialog.showModal === 'function') el.helpDialog.showModal();
+          else el.helpDialog.setAttribute('open', '');
+        }
       }
     });
+
+    window.addEventListener('error', (event) => showErrorBanner(event && (event.error || event.message)));
+    window.addEventListener('unhandledrejection', (event) => showErrorBanner(event && event.reason));
+    window.addEventListener('pagehide', finalizePendingClear);
   }
 
   /* ================= Init ================= */
