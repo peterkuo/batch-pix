@@ -3,9 +3,14 @@
 ## 目標與使用情境
 - **BatchPix（本機百張圖極速壓縮與裁切盒）**：免登入、零上傳、無 20 張上限的純前端批次圖片處理工具。
 - 目標對象：電商賣家、社群小編、攝影師與一般使用者；桌機（1280px+）與手機（390px+）雙端皆可順暢操作。
-- 目前版本：**`v003 · Beta`**（維持 `Beta`，待實體 iPhone/Android 百張 4K 壓力測試與跨平台中文檔名 ZIP 解壓驗證後再評估轉正）。
+- 目前版本：**`v005`**（已於 `v004` 轉正畢業並補上回饋連結；`v005` 完成 `docs/REVIEW.md` Top 3 與關鍵 Bug 修繕）。
 
 ## 使用者已確認的偏好、專案例外及原因
+- **2026-12-26 `v005` 評審團 Top 3 與關鍵 Bug 修繕**（對齊 `docs/REVIEW.md` 與 `R098`/`R099`/`R100`）：
+  1. **預設關閉並摺疊浮水印 + 真圖自動清範例圖**：`#wmToggle` 改為預設不勾選、`#wmFields` 預設摺疊、`#wmText` 改用 `placeholder` 不寫死 `@MyShop`；`handleFiles()` 加入任何真實圖片時自動清除並釋放所有 `isDemo` 範例圖，徹底杜絕假圖混入 ZIP。
+  2. **手機首屏與拇指動線修正 + 清理巢狀按鈕與 Emoji**：手機版（`<= 960px`）取消 `.panel { order: -1; }` 讓上傳區與圖片佇列優先於首屏，並新增底部固定單一拇指操作列 `.mobile-cta-bar`（壓縮／停止／下載 ZIP 動態切換）；將 `#dropzone` 的 `role="button"` 移至純文字資訊區 `#dropzoneTrigger` 消除巢狀互動元素，並移除 `#emptyState` 重複按鈕；以單色細線 SVG 取代 `⚡`/`📦` emoji，同步更新全部 18 語系去除 `Canvas` / `iOS Safe` / `Smart center crop` 等工程詞與過度承諾文案。
+  3. **縮圖快取＋按需解碼記憶體瘦身**：匯入檔案與範例圖改為只保存輕量 `File`/`Blob` 參照與 360px 降採樣縮圖 URL（`loading="lazy"`）並立即釋放原圖點陣圖；僅在 `runBatch()` 併發 3 張處理或打開 `#previewModal` 時透過 `decodeBlob()` 按需解碼並於 `finally` 立即釋放。
+  4. **R098 Top Layer Toast**：`#toast` 加上 `popover="manual"` 與 `showPopover()`/`hidePopover()` 降級相容，確保不被 `<dialog>` 遮罩覆蓋。
 - **2026-12-25 `v003 · Beta` R2 規範全面升級與 UI 打磨**（對齊 `webapp-kit` `d6540e5`）：
   1. **四層 `docs/KNOWLEDGE.md`**：對齊範本四層結構（願景／憲法／真人原話 → 技術真相 → 關鍵決策與踩坑 → 近期收件區），≤ 150 行。
   2. **防禦性前端**：`batch-pix.settings` 加入 `schemaVersion: 2` 向下相容遷移與損毀 JSON 安全降級；加入全域 `window.error` / `unhandledrejection` 逃生出口（`#errorBanner` +「重設設定」／`history.go(0)`「重新載入」）；維持零外部 CDN。
@@ -19,7 +24,7 @@
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css` / `app.js`：主介面、Canvas 壓縮／裁切／浮水印引擎、批次重新命名、併發 3 張管線（可停止）、純 JS PKZIP/CRC32 打包器、Lightbox Before/After 拉桿比較、Undo 清空、全域錯誤逃生列、R053 `#helpShare`、6 張本機即時生成範例圖。
 - `locales.js`：完整 **18 語系**共用框架 + BatchPix 專屬文案（每語系 134 鍵，含阿語 RTL）。
-- `version.js`：`const RELEASE = 'v003';`
+- `version.js`：`const RELEASE = 'v005';`
 - `history/index.json`、`history/v002.html`、`history/v001.html`：皆已封存並通過 CSP、MIT 與儲存隔離驗證。
 - `.github/workflows/verify.yml` / `tools/smoke.mjs` / `tools/verify.mjs`：CI 與本機自動化驗證。
 - `localStorage` 鍵：`batch-pix.language`（手動語系）、`batch-pix.settings`（含 `schemaVersion: 2`，不含任何圖片或個資）。

@@ -55,8 +55,8 @@
 
   <main class="main">
     <section class="workspace-col">
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropSub">
-        <div class="dropzone-info">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-info" id="dropzoneTrigger" role="button" tabindex="0" aria-describedby="dropSub">
           <div class="dropzone-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -66,7 +66,7 @@
           </div>
           <div>
             <div class="dropzone-title" data-text="dropTitle">Drop 100+ images here, or click to browse</div>
-            <div class="dropzone-sub" id="dropSub" data-text="dropSub">JPG / PNG / WebP · Local Canvas compression &amp; crop, paste supported (Ctrl/⌘+V)</div>
+            <div class="dropzone-sub" id="dropSub" data-text="dropSub">JPG / PNG / WebP · 100% local compression &amp; crop, paste supported (Ctrl/⌘+V)</div>
           </div>
         </div>
         <div class="dropzone-actions">
@@ -98,7 +98,11 @@
         <div class="stats-actions" id="statsActions" hidden>
           <button class="btn-ghost-dark" id="btnShareResult" type="button" data-text="btnShare">Share result</button>
           <button class="btn-zip" id="btnDownloadZip" type="button">
-            <span aria-hidden="true">📦</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
             <span data-text="btnZip">Download All ZIP</span>
           </button>
         </div>
@@ -118,16 +122,25 @@
       <div class="empty-state" id="emptyState" hidden>
         <p class="empty-title" data-text="emptyTitle">Queue is empty</p>
         <p class="empty-sub" data-text="emptySub">Drop images above, press Ctrl/⌘+V to paste, or reload 6 demo photos.</p>
-        <div class="empty-actions">
-          <button class="btn-outline" id="btnEmptyPick" type="button" data-text="btnPick">+ Add Images</button>
-          <button class="btn-outline" id="btnEmptyDemo" type="button" data-text="btnReset">6 Samples</button>
-        </div>
       </div>
     </section>
 
     <aside class="panel" aria-label="Batch Controls">
       <div class="panel-title">
-        <span data-text="panelTitle">⚡ Batch Controls</span>
+        <span class="panel-title-main">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span data-text="panelTitle">Batch Controls</span>
+        </span>
         <span class="panel-badge" data-text="panelBadge">Offline · Unlimited</span>
       </div>
 
@@ -152,7 +165,7 @@
           <label for="maxEdgeSelect" data-text="lblMaxEdge">Max Long Edge</label>
           <select id="maxEdgeSelect" class="compact-select">
             <option value="1280" data-text="edge1280">1280 px (Light)</option>
-            <option value="1920" selected data-text="edge1920">1920 px (iOS Safe)</option>
+            <option value="1920" selected data-text="edge1920">1920 px (Recommended)</option>
             <option value="2560" data-text="edge2560">2560 px (HD)</option>
             <option value="0" data-text="edgeOrig">Original size</option>
           </select>
@@ -162,7 +175,7 @@
       <div class="control-group">
         <div class="control-label">
           <span data-text="lblCrop">2. Social Crop Presets</span>
-          <span class="control-hint" data-text="cropHint">Smart center crop</span>
+          <span class="control-hint" data-text="cropHint">Center crop</span>
         </div>
         <div class="preset-grid" id="presetGrid" role="group" aria-label="Crop ratio">
           <button type="button" class="preset-btn active" data-ratio="orig">
@@ -192,13 +205,13 @@
         <div class="toggle-row">
           <label class="control-label" for="wmToggle" data-text="lblWatermark">3. Batch Watermark</label>
           <label class="switch">
-            <input type="checkbox" id="wmToggle" checked>
+            <input type="checkbox" id="wmToggle">
             <span class="slider"></span>
           </label>
         </div>
 
-        <div class="wm-fields" id="wmFields">
-          <input type="text" class="text-input" id="wmText" value="@MyShop" maxlength="32" placeholder="@MyShop" aria-label="Watermark text">
+        <div class="wm-fields" id="wmFields" hidden>
+          <input type="text" class="text-input" id="wmText" value="" maxlength="32" placeholder="@MyShop" aria-label="Watermark text">
           <div class="pos-grid" id="wmPosGrid" role="group" aria-label="Watermark corner">
             <button type="button" class="pos-btn" data-pos="tl" data-text="posTL">Top-L</button>
             <button type="button" class="pos-btn" data-pos="tr" data-text="posTR">Top-R</button>
@@ -254,17 +267,29 @@
 
       <div class="cta-row">
         <button type="button" class="btn-primary" id="btnRunBatch">
-          <span aria-hidden="true">⚡</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
           <span id="runBtnLabel">Compress Batch Locally (6)</span>
         </button>
         <button type="button" class="btn-stop" id="btnStopBatch" data-text="btnStop" hidden>Stop</button>
       </div>
 
       <div class="panel-foot" data-text="panelFoot">
-        100% client-side processing. Zero uploads, zero file cap.
+        100% local in your browser. Zero uploads, no file cap.
       </div>
     </aside>
   </main>
+
+  <div class="mobile-cta-bar" id="mobileCtaBar">
+    <button type="button" class="btn-primary mobile-cta-btn" id="btnMobilePrimary">
+      <svg id="mobilePrimaryIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span id="mobilePrimaryLabel">Compress Batch Locally (6)</span>
+    </button>
+    <button type="button" class="btn-stop mobile-stop-btn" id="btnMobileStop" data-text="btnStop" hidden>Stop</button>
+  </div>
 
   <div class="drag-overlay" id="dragOverlay" hidden>
     <div class="drag-overlay-box">
@@ -350,7 +375,7 @@
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button type="button" class="toast-action" id="toastAction" hidden></button>
   </div>

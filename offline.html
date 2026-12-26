@@ -91,7 +91,7 @@ input:focus-visible,
 textarea:focus-visible,
 a:focus-visible,
 summary:focus-visible,
-.dropzone:focus-visible {
+.dropzone-info:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -145,10 +145,10 @@ button:active:not(:disabled) {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+  background: var(--accent-strong);
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.3);
   flex-shrink: 0;
 }
 
@@ -261,7 +261,6 @@ button:active:not(:disabled) {
   justify-content: space-between;
   gap: 14px;
   transition: border-color 0.18s ease, background 0.18s ease;
-  cursor: pointer;
   box-shadow: var(--shadow-sm);
 }
 
@@ -276,6 +275,9 @@ button:active:not(:disabled) {
   align-items: center;
   gap: 14px;
   min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
 }
 
 .dropzone-icon {
@@ -894,6 +896,18 @@ button:active:not(:disabled) {
   gap: 8px;
 }
 
+.panel-title-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+
+.panel-title-main svg {
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
 .panel-badge {
   font-size: 11px;
   font-weight: 700;
@@ -1250,12 +1264,12 @@ input[type="range"]::-moz-range-thumb {
   width: 32px;
   height: 30px;
   border-radius: 8px;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   overflow: visible;
   display: grid;
   place-items: center;
   cursor: pointer;
-  background: conic-gradient(#EF4444, #F59E0B, #10B981, #3B82F6, #A855F7, #EF4444);
+  background: linear-gradient(135deg, #F4F4F5 0%, #D4D4D8 50%, #52525B 100%);
 }
 
 .swatch-picker::after {
@@ -1334,24 +1348,24 @@ input[type="range"]::-moz-range-thumb {
   flex: 1;
   cursor: pointer;
   border: none;
-  background: linear-gradient(135deg, #DC4A0A 0%, #C2410C 100%);
+  background: var(--accent-strong);
   color: #FFFFFF;
   font-size: 15px;
   font-weight: 800;
   padding: 13px 16px;
   min-height: 50px;
   border-radius: var(--radius);
-  box-shadow: var(--shadow-accent);
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transition: transform 0.14s ease, background 0.14s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: linear-gradient(135deg, #C2410C 0%, #9A3412 100%);
+  background: var(--accent-hover);
 }
 
 .btn-primary:disabled {
@@ -1809,8 +1823,8 @@ input[type="range"]::-moz-range-thumb {
 /* Toast */
 .toast {
   position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  inset: auto auto calc(20px + env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(20px);
   background: var(--header-bg);
   color: #FFFFFF;
@@ -1822,13 +1836,17 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 90;
+  z-index: 200;
   border: 1px solid rgba(255, 255, 255, 0.14);
   max-width: calc(100vw - 32px);
   display: inline-flex;
   align-items: center;
   gap: 10px;
   text-align: center;
+}
+
+.toast[popover]:not(:popover-open):not(.show) {
+  display: none;
 }
 
 .toast.show {
@@ -1913,8 +1931,16 @@ input[type="range"]::-moz-range-thumb {
   border-color: var(--accent-hover);
 }
 
+/* Mobile Sticky Thumb CTA Bar */
+.mobile-cta-bar {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
   .main {
     grid-template-columns: 1fr;
     padding: 14px;
@@ -1922,10 +1948,46 @@ input[type="range"]::-moz-range-thumb {
   }
   .panel {
     position: static;
-    order: -1;
   }
   .privacy-badge {
     display: none;
+  }
+  .mobile-cta-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(17, 24, 39, 0.08);
+  }
+  .mobile-cta-btn {
+    min-height: 48px;
+    font-size: 14.5px;
+    padding: 10px 14px;
+  }
+  .mobile-cta-btn.is-zip {
+    background: #111318;
+    box-shadow: 0 4px 14px rgba(17, 24, 39, 0.28);
+  }
+  .mobile-cta-btn.is-zip:hover:not(:disabled) {
+    background: #1F2430;
+  }
+  .mobile-stop-btn {
+    min-height: 48px;
+  }
+  .toast {
+    inset: auto auto calc(80px + env(safe-area-inset-bottom, 0px)) 50%;
+  }
+  .error-banner {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1999,8 +2061,8 @@ input[type="range"]::-moz-range-thumb {
 
   <main class="main">
     <section class="workspace-col">
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropSub">
-        <div class="dropzone-info">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-info" id="dropzoneTrigger" role="button" tabindex="0" aria-describedby="dropSub">
           <div class="dropzone-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -2010,7 +2072,7 @@ input[type="range"]::-moz-range-thumb {
           </div>
           <div>
             <div class="dropzone-title" data-text="dropTitle">Drop 100+ images here, or click to browse</div>
-            <div class="dropzone-sub" id="dropSub" data-text="dropSub">JPG / PNG / WebP · Local Canvas compression &amp; crop, paste supported (Ctrl/⌘+V)</div>
+            <div class="dropzone-sub" id="dropSub" data-text="dropSub">JPG / PNG / WebP · 100% local compression &amp; crop, paste supported (Ctrl/⌘+V)</div>
           </div>
         </div>
         <div class="dropzone-actions">
@@ -2042,7 +2104,11 @@ input[type="range"]::-moz-range-thumb {
         <div class="stats-actions" id="statsActions" hidden>
           <button class="btn-ghost-dark" id="btnShareResult" type="button" data-text="btnShare">Share result</button>
           <button class="btn-zip" id="btnDownloadZip" type="button">
-            <span aria-hidden="true">📦</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
             <span data-text="btnZip">Download All ZIP</span>
           </button>
         </div>
@@ -2062,16 +2128,25 @@ input[type="range"]::-moz-range-thumb {
       <div class="empty-state" id="emptyState" hidden>
         <p class="empty-title" data-text="emptyTitle">Queue is empty</p>
         <p class="empty-sub" data-text="emptySub">Drop images above, press Ctrl/⌘+V to paste, or reload 6 demo photos.</p>
-        <div class="empty-actions">
-          <button class="btn-outline" id="btnEmptyPick" type="button" data-text="btnPick">+ Add Images</button>
-          <button class="btn-outline" id="btnEmptyDemo" type="button" data-text="btnReset">6 Samples</button>
-        </div>
       </div>
     </section>
 
     <aside class="panel" aria-label="Batch Controls">
       <div class="panel-title">
-        <span data-text="panelTitle">⚡ Batch Controls</span>
+        <span class="panel-title-main">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span data-text="panelTitle">Batch Controls</span>
+        </span>
         <span class="panel-badge" data-text="panelBadge">Offline · Unlimited</span>
       </div>
 
@@ -2096,7 +2171,7 @@ input[type="range"]::-moz-range-thumb {
           <label for="maxEdgeSelect" data-text="lblMaxEdge">Max Long Edge</label>
           <select id="maxEdgeSelect" class="compact-select">
             <option value="1280" data-text="edge1280">1280 px (Light)</option>
-            <option value="1920" selected data-text="edge1920">1920 px (iOS Safe)</option>
+            <option value="1920" selected data-text="edge1920">1920 px (Recommended)</option>
             <option value="2560" data-text="edge2560">2560 px (HD)</option>
             <option value="0" data-text="edgeOrig">Original size</option>
           </select>
@@ -2106,7 +2181,7 @@ input[type="range"]::-moz-range-thumb {
       <div class="control-group">
         <div class="control-label">
           <span data-text="lblCrop">2. Social Crop Presets</span>
-          <span class="control-hint" data-text="cropHint">Smart center crop</span>
+          <span class="control-hint" data-text="cropHint">Center crop</span>
         </div>
         <div class="preset-grid" id="presetGrid" role="group" aria-label="Crop ratio">
           <button type="button" class="preset-btn active" data-ratio="orig">
@@ -2136,13 +2211,13 @@ input[type="range"]::-moz-range-thumb {
         <div class="toggle-row">
           <label class="control-label" for="wmToggle" data-text="lblWatermark">3. Batch Watermark</label>
           <label class="switch">
-            <input type="checkbox" id="wmToggle" checked>
+            <input type="checkbox" id="wmToggle">
             <span class="slider"></span>
           </label>
         </div>
 
-        <div class="wm-fields" id="wmFields">
-          <input type="text" class="text-input" id="wmText" value="@MyShop" maxlength="32" placeholder="@MyShop" aria-label="Watermark text">
+        <div class="wm-fields" id="wmFields" hidden>
+          <input type="text" class="text-input" id="wmText" value="" maxlength="32" placeholder="@MyShop" aria-label="Watermark text">
           <div class="pos-grid" id="wmPosGrid" role="group" aria-label="Watermark corner">
             <button type="button" class="pos-btn" data-pos="tl" data-text="posTL">Top-L</button>
             <button type="button" class="pos-btn" data-pos="tr" data-text="posTR">Top-R</button>
@@ -2198,17 +2273,29 @@ input[type="range"]::-moz-range-thumb {
 
       <div class="cta-row">
         <button type="button" class="btn-primary" id="btnRunBatch">
-          <span aria-hidden="true">⚡</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
           <span id="runBtnLabel">Compress Batch Locally (6)</span>
         </button>
         <button type="button" class="btn-stop" id="btnStopBatch" data-text="btnStop" hidden>Stop</button>
       </div>
 
       <div class="panel-foot" data-text="panelFoot">
-        100% client-side processing. Zero uploads, zero file cap.
+        100% local in your browser. Zero uploads, no file cap.
       </div>
     </aside>
   </main>
+
+  <div class="mobile-cta-bar" id="mobileCtaBar">
+    <button type="button" class="btn-primary mobile-cta-btn" id="btnMobilePrimary">
+      <svg id="mobilePrimaryIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span id="mobilePrimaryLabel">Compress Batch Locally (6)</span>
+    </button>
+    <button type="button" class="btn-stop mobile-stop-btn" id="btnMobileStop" data-text="btnStop" hidden>Stop</button>
+  </div>
 
   <div class="drag-overlay" id="dragOverlay" hidden>
     <div class="drag-overlay-box">
@@ -2294,7 +2381,7 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button type="button" class="toast-action" id="toastAction" hidden></button>
   </div>
@@ -2306,7 +2393,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -2345,11 +2432,11 @@ const messages = {
     "pageTitle": "BatchPix — Local Batch Image Compressor & Cropper",
     "privacyBadge": "No 20-File Cap · 100% Local",
     "dropTitle": "Drop 100+ images here, or click to browse",
-    "dropSub": "JPG / PNG / WebP · Local Canvas compression & crop, paste supported (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · 100% local compression & crop, paste supported (Ctrl/⌘+V)",
     "btnPick": "+ Add Images",
     "btnReset": "6 Samples",
     "btnClearQueue": "Clear",
-    "lblCount": "Queue",
+    "lblCount": "Files",
     "lblOrig": "Original Total",
     "lblEst": "Est. Output",
     "lblDoneAfter": "Compressed",
@@ -2358,7 +2445,7 @@ const messages = {
     "gridHint": "Click any thumbnail to inspect crop & watermark preview",
     "emptyTitle": "Queue is empty",
     "emptySub": "Drop images above, press Ctrl/⌘+V to paste, or reload 6 demo photos.",
-    "panelTitle": "⚡ Batch Controls",
+    "panelTitle": "Batch Controls",
     "panelBadge": "Offline · Unlimited",
     "lblFormat": "1. Output Format",
     "fmtHint_webp": "Smallest size",
@@ -2368,12 +2455,12 @@ const messages = {
     "lossless": "Lossless",
     "lblMaxEdge": "Max Long Edge",
     "edge1280": "1280 px (Light)",
-    "edge1920": "1920 px (iOS Safe)",
+    "edge1920": "1920 px (Recommended)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Original size",
     "edgeOrigShort": "Orig px",
     "lblCrop": "2. Social Crop Presets",
-    "cropHint": "Smart center crop",
+    "cropHint": "Center crop",
     "pOrig": "Original",
     "pIG": "IG Post",
     "pShopee": "Square / Shopee",
@@ -2401,7 +2488,7 @@ const messages = {
     "baSliderLabel": "Compare before and after compression",
     "baHint": "Drag the slider to compare original vs compressed output",
     "baPreviewOnly": "Live crop & watermark preview — compress batch to enable Before / After slider",
-    "panelFoot": "100% client-side processing. Zero uploads, zero file cap.",
+    "panelFoot": "100% local in your browser. Zero uploads, no file cap.",
     "dragOverlayTitle": "Drop images anywhere to add to BatchPix",
     "dragOverlaySub": "Processed 100% locally in your browser",
     "sampleTag": "Sample",
@@ -2481,11 +2568,11 @@ const messages = {
     "pageTitle": "批次壓縮裁切盒 BatchPix — 本機百張圖極速壓縮與裁切",
     "privacyBadge": "無 20 張上限 · 圖片不離本機",
     "dropTitle": "拖曳百張圖片到此，或點擊選擇本機檔案",
-    "dropSub": "支援 JPG / PNG / WebP · 瀏覽器 Canvas 真實壓縮與裁切，支援貼上 (Ctrl/⌘+V)",
+    "dropSub": "支援 JPG / PNG / WebP · 免上傳本機壓縮與裁切，支援貼上 (Ctrl/⌘+V)",
     "btnPick": "+ 選擇圖片",
     "btnReset": "6 張範例",
     "btnClearQueue": "清空",
-    "lblCount": "佇列張數",
+    "lblCount": "待處理",
     "lblOrig": "原始總計",
     "lblEst": "預估壓縮後",
     "lblDoneAfter": "壓縮後總計",
@@ -2494,7 +2581,7 @@ const messages = {
     "gridHint": "點擊任一縮圖可放大檢視裁切與浮水印預覽（可用方向鍵切換）",
     "emptyTitle": "目前佇列是空的",
     "emptySub": "拖曳圖片進來、按 Ctrl/⌘+V 貼上，或重新載入 6 張本機範例圖。",
-    "panelTitle": "⚡ 極速批次設定",
+    "panelTitle": "極速批次設定",
     "panelBadge": "零上傳 · 免費無限",
     "lblFormat": "1. 輸出格式",
     "fmtHint_webp": "WebP 體積最小",
@@ -2504,12 +2591,12 @@ const messages = {
     "lossless": "無損",
     "lblMaxEdge": "輸出最長邊",
     "edge1280": "1280 px（輕量）",
-    "edge1920": "1920 px（iOS 安全）",
+    "edge1920": "1920 px（高畫質推薦）",
     "edge2560": "2560 px（高畫質）",
     "edgeOrig": "原尺寸不縮放",
     "edgeOrigShort": "原尺寸",
     "lblCrop": "2. 社群比例一鍵裁切",
-    "cropHint": "智慧居中裁切",
+    "cropHint": "置中裁切",
     "pOrig": "原比例",
     "pIG": "IG 貼文",
     "pShopee": "蝦皮商品",
@@ -2537,7 +2624,7 @@ const messages = {
     "baSliderLabel": "比較壓縮前後差異",
     "baHint": "拖曳拉桿比較壓縮前後畫質與浮水印",
     "baPreviewOnly": "目前為即時裁切與浮水印預覽 — 執行壓縮後可拖曳比較前後差異",
-    "panelFoot": "全程於瀏覽器離線運算，不佔雲端頻寬、不留上傳紀錄。",
+    "panelFoot": "免上傳本機運算，零雲端上傳、無張數上限。",
     "dragOverlayTitle": "放開即可將圖片加入 BatchPix",
     "dragOverlaySub": "100% 本機處理，絕不上傳雲端",
     "sampleTag": "範例",
@@ -2617,11 +2704,11 @@ const messages = {
     "pageTitle": "批量压缩裁剪盒 BatchPix — 本地百张图片极速压缩与裁剪",
     "privacyBadge": "无 20 张上限 · 图片不离本地",
     "dropTitle": "拖拽百张图片到此处，或点击选择本地文件",
-    "dropSub": "支持 JPG / PNG / WebP · 浏览器 Canvas 真实压缩与裁剪，支持粘贴 (Ctrl/⌘+V)",
+    "dropSub": "支持 JPG / PNG / WebP · 免上传本地压缩与裁剪，支持粘贴 (Ctrl/⌘+V)",
     "btnPick": "+ 选择图片",
     "btnReset": "6 张示例",
     "btnClearQueue": "清空",
-    "lblCount": "队列张数",
+    "lblCount": "待处理",
     "lblOrig": "原始总计",
     "lblEst": "预估压缩后",
     "lblDoneAfter": "压缩后总计",
@@ -2630,7 +2717,7 @@ const messages = {
     "gridHint": "点击任意缩略图放大预览裁剪与水印（可用方向键切换）",
     "emptyTitle": "当前队列为空",
     "emptySub": "拖拽图片进来、按 Ctrl/⌘+V 粘贴，或重新加载 6 张本地示例图。",
-    "panelTitle": "⚡ 极速批量设置",
+    "panelTitle": "极速批量设置",
     "panelBadge": "零上传 · 免费无限",
     "lblFormat": "1. 输出格式",
     "fmtHint_webp": "WebP 体积最小",
@@ -2640,12 +2727,12 @@ const messages = {
     "lossless": "无损",
     "lblMaxEdge": "输出最长边",
     "edge1280": "1280 px（轻量）",
-    "edge1920": "1920 px（iOS 安全）",
+    "edge1920": "1920 px（高清推荐）",
     "edge2560": "2560 px（高清）",
     "edgeOrig": "原尺寸不缩放",
     "edgeOrigShort": "原尺寸",
     "lblCrop": "2. 社交比例一键裁剪",
-    "cropHint": "智能居中裁剪",
+    "cropHint": "居中裁剪",
     "pOrig": "原比例",
     "pIG": "IG 帖子",
     "pShopee": "正方形 / 电商",
@@ -2673,7 +2760,7 @@ const messages = {
     "baSliderLabel": "对比压缩前后差异",
     "baHint": "拖动滑块对比原图与压缩后效果及水印",
     "baPreviewOnly": "当前为实时裁剪与水印预览 — 压缩后可拖动对比前后差异",
-    "panelFoot": "全程在浏览器本地运算，零上传、无数量上限。",
+    "panelFoot": "免上传本地处理，零云端上传、无数量限制。",
     "dragOverlayTitle": "松开即可将图片加入 BatchPix",
     "dragOverlaySub": "100% 本地处理，绝不上传云端",
     "sampleTag": "示例",
@@ -2753,7 +2840,7 @@ const messages = {
     "pageTitle": "画像一括圧縮 BatchPix — ローカル高速リサイズ＆切り抜き",
     "privacyBadge": "枚数上限なし · 100% ローカル",
     "dropTitle": "画像をまとめてドロップ、またはクリックして選択",
-    "dropSub": "JPG / PNG / WebP 対応 · ローカル Canvas 圧縮＆切り抜き、貼り付け可 (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP 対応 · 完全ローカル圧縮＆切り抜き、貼り付け可 (Ctrl/⌘+V)",
     "btnPick": "+ 画像を追加",
     "btnReset": "サンプル 6 枚",
     "btnClearQueue": "空にする",
@@ -2766,7 +2853,7 @@ const messages = {
     "gridHint": "サムネイルをクリックして切り抜きと透かしを確認（矢印キーで移動）",
     "emptyTitle": "画像がまだありません",
     "emptySub": "画像をドロップ、Ctrl/⌘+V で貼り付け、またはサンプル 6 枚を読み込めます。",
-    "panelTitle": "⚡ 一括設定",
+    "panelTitle": "一括設定",
     "panelBadge": "送信ゼロ · 無制限",
     "lblFormat": "1. 出力形式",
     "fmtHint_webp": "最小サイズ",
@@ -2776,12 +2863,12 @@ const messages = {
     "lossless": "可逆",
     "lblMaxEdge": "最大長辺",
     "edge1280": "1280 px（軽量）",
-    "edge1920": "1920 px（iOS 安全）",
+    "edge1920": "1920 px（おすすめ）",
     "edge2560": "2560 px（高画質）",
     "edgeOrig": "元サイズ",
     "edgeOrigShort": "元サイズ",
     "lblCrop": "2. SNS 比率切り抜き",
-    "cropHint": "中央スマート切り抜き",
+    "cropHint": "中央切り抜き",
     "pOrig": "元比率",
     "pIG": "IG 投稿",
     "pShopee": "正方形 / EC",
@@ -2889,7 +2976,7 @@ const messages = {
     "pageTitle": "이미지 일괄 압축 BatchPix — 로컬 고속 압축 및 자르기",
     "privacyBadge": "20장 제한 없음 · 100% 로컬",
     "dropTitle": "이미지를 여기에 끌어다 놓거나 클릭하여 선택",
-    "dropSub": "JPG / PNG / WebP · 로컬 Canvas 압축 및 자르기, 붙여넣기 지원 (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · 100% 로컬 압축 및 자르기, 붙여넣기 지원 (Ctrl/⌘+V)",
     "btnPick": "+ 이미지 추가",
     "btnReset": "샘플 6장",
     "btnClearQueue": "비우기",
@@ -2902,7 +2989,7 @@ const messages = {
     "gridHint": "미리보기를 눌러 자르기 및 워터마크 확인(방향키로 이동)",
     "emptyTitle": "대기열이 비어 있습니다",
     "emptySub": "이미지를 놓거나 Ctrl/⌘+V로 붙여넣고, 샘플 6장을 다시 불러올 수 있습니다.",
-    "panelTitle": "⚡ 일괄 설정",
+    "panelTitle": "일괄 설정",
     "panelBadge": "업로드 없음 · 무제한",
     "lblFormat": "1. 출력 형식",
     "fmtHint_webp": "가장 작은 용량",
@@ -2912,12 +2999,12 @@ const messages = {
     "lossless": "무손실",
     "lblMaxEdge": "최대 긴 변",
     "edge1280": "1280 px (가볍게)",
-    "edge1920": "1920 px (iOS 안전)",
+    "edge1920": "1920 px (추천)",
     "edge2560": "2560 px (고화질)",
     "edgeOrig": "원본 크기",
     "edgeOrigShort": "원본",
     "lblCrop": "2. SNS 비율 자르기",
-    "cropHint": "스마트 중앙 자르기",
+    "cropHint": "중앙 자르기",
     "pOrig": "원본 비율",
     "pIG": "IG 게시물",
     "pShopee": "정사각형 / 쇼핑몰",
@@ -3025,7 +3112,7 @@ const messages = {
     "pageTitle": "BatchPix — Compresor y recortador de imágenes por lotes local",
     "privacyBadge": "Sin límite de 20 · 100% local",
     "dropTitle": "Suelta 100+ imágenes aquí o haz clic para elegir",
-    "dropSub": "JPG / PNG / WebP · Compresión y recorte local con Canvas, pega con Ctrl/⌘+V",
+    "dropSub": "JPG / PNG / WebP · Compresión y recorte 100% local, pega con Ctrl/⌘+V",
     "btnPick": "+ Añadir",
     "btnReset": "6 ejemplos",
     "btnClearQueue": "Vaciar",
@@ -3038,7 +3125,7 @@ const messages = {
     "gridHint": "Haz clic en una miniatura para ver el recorte y la marca de agua",
     "emptyTitle": "La cola está vacía",
     "emptySub": "Suelta imágenes arriba, pega con Ctrl/⌘+V o carga los 6 ejemplos.",
-    "panelTitle": "⚡ Ajustes por lotes",
+    "panelTitle": "Ajustes por lotes",
     "panelBadge": "Offline · Ilimitado",
     "lblFormat": "1. Formato de salida",
     "fmtHint_webp": "Menor tamaño",
@@ -3048,7 +3135,7 @@ const messages = {
     "lossless": "Sin pérdida",
     "lblMaxEdge": "Lado largo máx.",
     "edge1280": "1280 px (Ligero)",
-    "edge1920": "1920 px (iOS seguro)",
+    "edge1920": "1920 px (Recomendado)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Tamaño original",
     "edgeOrigShort": "Original",
@@ -3161,7 +3248,7 @@ const messages = {
     "pageTitle": "BatchPix — Compressor e cortador de imagens em lote local",
     "privacyBadge": "Sem limite de 20 · 100% local",
     "dropTitle": "Solte 100+ imagens aqui ou clique para escolher",
-    "dropSub": "JPG / PNG / WebP · Compressão e corte local via Canvas, cole com Ctrl/⌘+V",
+    "dropSub": "JPG / PNG / WebP · Compressão e corte 100% local, cole com Ctrl/⌘+V",
     "btnPick": "+ Adicionar",
     "btnReset": "6 exemplos",
     "btnClearQueue": "Limpar",
@@ -3174,7 +3261,7 @@ const messages = {
     "gridHint": "Clique em uma miniatura para ver corte e marca d'água",
     "emptyTitle": "A fila está vazia",
     "emptySub": "Solte imagens acima, cole com Ctrl/⌘+V ou carregue 6 exemplos.",
-    "panelTitle": "⚡ Controles do lote",
+    "panelTitle": "Controles do lote",
     "panelBadge": "Offline · Ilimitado",
     "lblFormat": "1. Formato de saída",
     "fmtHint_webp": "Menor tamanho",
@@ -3184,7 +3271,7 @@ const messages = {
     "lossless": "Sem perdas",
     "lblMaxEdge": "Lado maior máx.",
     "edge1280": "1280 px (Leve)",
-    "edge1920": "1920 px (iOS seguro)",
+    "edge1920": "1920 px (Recomendado)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Tamanho original",
     "edgeOrigShort": "Original",
@@ -3297,7 +3384,7 @@ const messages = {
     "pageTitle": "BatchPix — Compression et recadrage d’images par lot en local",
     "privacyBadge": "Sans limite de 20 · 100% local",
     "dropTitle": "Déposez 100+ images ici ou cliquez pour choisir",
-    "dropSub": "JPG / PNG / WebP · Compression et recadrage Canvas locaux, collage (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · Compression et recadrage 100% locaux, collage (Ctrl/⌘+V)",
     "btnPick": "+ Ajouter",
     "btnReset": "6 exemples",
     "btnClearQueue": "Vider",
@@ -3310,7 +3397,7 @@ const messages = {
     "gridHint": "Cliquez sur une vignette pour voir le recadrage et le filigrane",
     "emptyTitle": "La file est vide",
     "emptySub": "Déposez des images, collez avec Ctrl/⌘+V ou chargez les 6 exemples.",
-    "panelTitle": "⚡ Réglages par lot",
+    "panelTitle": "Réglages par lot",
     "panelBadge": "Hors ligne · Illimité",
     "lblFormat": "1. Format de sortie",
     "fmtHint_webp": "Taille minimale",
@@ -3320,7 +3407,7 @@ const messages = {
     "lossless": "Sans perte",
     "lblMaxEdge": "Côté long max.",
     "edge1280": "1280 px (Léger)",
-    "edge1920": "1920 px (Sûr iOS)",
+    "edge1920": "1920 px (Recommandé)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Taille d’origine",
     "edgeOrigShort": "Origine",
@@ -3433,7 +3520,7 @@ const messages = {
     "pageTitle": "BatchPix — Lokaler Stapel-Bildkompressor & Zuschnitt",
     "privacyBadge": "Kein 20-Datei-Limit · 100% lokal",
     "dropTitle": "100+ Bilder hier ablegen oder zum Auswählen klicken",
-    "dropSub": "JPG / PNG / WebP · Lokale Canvas-Komprimierung, Einfügen per Ctrl/⌘+V",
+    "dropSub": "JPG / PNG / WebP · 100% lokale Komprimierung & Zuschnitt, Einfügen per Ctrl/⌘+V",
     "btnPick": "+ Bilder",
     "btnReset": "6 Beispiele",
     "btnClearQueue": "Leeren",
@@ -3446,7 +3533,7 @@ const messages = {
     "gridHint": "Vorschaubild anklicken für Zuschnitt- & Wasserzeichen-Vorschau",
     "emptyTitle": "Keine Bilder in der Liste",
     "emptySub": "Bilder oben ablegen, mit Ctrl/⌘+V einfügen oder 6 Beispiele laden.",
-    "panelTitle": "⚡ Stapel-Steuerung",
+    "panelTitle": "Stapel-Steuerung",
     "panelBadge": "Offline · Unbegrenzt",
     "lblFormat": "1. Ausgabeformat",
     "fmtHint_webp": "Kleinste Datei",
@@ -3456,7 +3543,7 @@ const messages = {
     "lossless": "Verlustfrei",
     "lblMaxEdge": "Max. lange Kante",
     "edge1280": "1280 px (Leicht)",
-    "edge1920": "1920 px (iOS-sicher)",
+    "edge1920": "1920 px (Empfohlen)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Originalgröße",
     "edgeOrigShort": "Original",
@@ -3569,7 +3656,7 @@ const messages = {
     "pageTitle": "BatchPix — Compressore e ritaglio immagini in blocco locale",
     "privacyBadge": "Nessun limite di 20 · 100% locale",
     "dropTitle": "Trascina 100+ immagini qui o clicca per scegliere",
-    "dropSub": "JPG / PNG / WebP · Compressione e ritaglio Canvas locali, incolla con Ctrl/⌘+V",
+    "dropSub": "JPG / PNG / WebP · Compressione e ritaglio 100% locali, incolla con Ctrl/⌘+V",
     "btnPick": "+ Aggiungi",
     "btnReset": "6 esempi",
     "btnClearQueue": "Svuota",
@@ -3582,7 +3669,7 @@ const messages = {
     "gridHint": "Clicca una miniatura per vedere ritaglio e filigrana",
     "emptyTitle": "La coda è vuota",
     "emptySub": "Trascina immagini qui, incolla con Ctrl/⌘+V o carica 6 esempi.",
-    "panelTitle": "⚡ Controlli lotto",
+    "panelTitle": "Controlli lotto",
     "panelBadge": "Offline · Illimitato",
     "lblFormat": "1. Formato di uscita",
     "fmtHint_webp": "Dimensione minima",
@@ -3592,7 +3679,7 @@ const messages = {
     "lossless": "Senza perdita",
     "lblMaxEdge": "Lato lungo max",
     "edge1280": "1280 px (Leggero)",
-    "edge1920": "1920 px (Sicuro iOS)",
+    "edge1920": "1920 px (Consigliato)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Dimensione originale",
     "edgeOrigShort": "Orig.",
@@ -3705,7 +3792,7 @@ const messages = {
     "pageTitle": "BatchPix — Локальное пакетное сжатие и обрезка фото",
     "privacyBadge": "Без лимита в 20 · 100% локально",
     "dropTitle": "Перетащите 100+ фото сюда или нажмите для выбора",
-    "dropSub": "JPG / PNG / WebP · Локальное сжатие Canvas, вставка Ctrl/⌘+V",
+    "dropSub": "JPG / PNG / WebP · 100% локальное сжатие и обрезка, вставка Ctrl/⌘+V",
     "btnPick": "+ Добавить",
     "btnReset": "6 примеров",
     "btnClearQueue": "Очистить",
@@ -3718,7 +3805,7 @@ const messages = {
     "gridHint": "Нажмите на миниатюру для просмотра обрезки и водяного знака",
     "emptyTitle": "Очередь пуста",
     "emptySub": "Перетащите фото выше, вставьте Ctrl/⌘+V или загрузите 6 примеров.",
-    "panelTitle": "⚡ Параметры пакета",
+    "panelTitle": "Параметры пакета",
     "panelBadge": "Офлайн · Без лимита",
     "lblFormat": "1. Формат вывода",
     "fmtHint_webp": "Минимальный размер",
@@ -3728,7 +3815,7 @@ const messages = {
     "lossless": "Без потерь",
     "lblMaxEdge": "Макс. сторона",
     "edge1280": "1280 px (Лёгкий)",
-    "edge1920": "1920 px (Безоп. iOS)",
+    "edge1920": "1920 px (Рекомендуется)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Исходный размер",
     "edgeOrigShort": "Исходн.",
@@ -3841,7 +3928,7 @@ const messages = {
     "pageTitle": "BatchPix — Yerel Toplu Görsel Sıkıştırma ve Kırpma",
     "privacyBadge": "20 Dosya Sınırı Yok · %100 Yerel",
     "dropTitle": "100+ görseli buraya bırakın veya seçmek için tıklayın",
-    "dropSub": "JPG / PNG / WebP · Yerel Canvas sıkıştırma, yapıştırma desteklenir (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · %100 yerel sıkıştırma ve kırpma, yapıştırma desteklenir (Ctrl/⌘+V)",
     "btnPick": "+ Görsel Ekle",
     "btnReset": "6 Örnek",
     "btnClearQueue": "Temizle",
@@ -3854,7 +3941,7 @@ const messages = {
     "gridHint": "Kırpma ve filigran önizlemesi için bir küçük resme tıklayın",
     "emptyTitle": "Sıra boş",
     "emptySub": "Yukarıya görsel bırakın, Ctrl/⌘+V ile yapıştırın veya 6 örnek yükleyin.",
-    "panelTitle": "⚡ Toplu Ayarlar",
+    "panelTitle": "Toplu Ayarlar",
     "panelBadge": "Çevrimdışı · Sınırsız",
     "lblFormat": "1. Çıktı Formatı",
     "fmtHint_webp": "En küçük boyut",
@@ -3864,12 +3951,12 @@ const messages = {
     "lossless": "Kayıpsız",
     "lblMaxEdge": "Maks. Uzun Kenar",
     "edge1280": "1280 px (Hafif)",
-    "edge1920": "1920 px (iOS Güvenli)",
+    "edge1920": "1920 px (Önerilen)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Orijinal boyut",
     "edgeOrigShort": "Orijinal",
     "lblCrop": "2. Sosyal Kırpma",
-    "cropHint": "Akıllı merkez",
+    "cropHint": "Merkezden kırp",
     "pOrig": "Orijinal",
     "pIG": "IG Gönderi",
     "pShopee": "Kare / Mağaza",
@@ -3977,7 +4064,7 @@ const messages = {
     "pageTitle": "BatchPix — ضغط الصور وقصها دفعة واحدة محلياً",
     "privacyBadge": "بلا حد 20 صورة · محلي 100%",
     "dropTitle": "أسقط 100+ صورة هنا أو انقر للاختيار",
-    "dropSub": "JPG / PNG / WebP · ضغط وقص محلي عبر Canvas، يدعم اللصق (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · ضغط وقص محلي 100% بدون رفع، يدعم اللصق (Ctrl/⌘+V)",
     "btnPick": "+ إضافة صور",
     "btnReset": "6 نماذج",
     "btnClearQueue": "تفريغ",
@@ -3990,7 +4077,7 @@ const messages = {
     "gridHint": "انقر على أي صورة مصغرة لمعاينة القص والعلامة المائية",
     "emptyTitle": "القائمة فارغة",
     "emptySub": "أسقط الصور بالأعلى أو الصق بـ Ctrl/⌘+V أو أعد تحميل 6 نماذج.",
-    "panelTitle": "⚡ إعدادات الدفعة",
+    "panelTitle": "إعدادات الدفعة",
     "panelBadge": "دون اتصال · بلا حدود",
     "lblFormat": "1. صيغة الإخراج",
     "fmtHint_webp": "أصغر حجم",
@@ -4000,12 +4087,12 @@ const messages = {
     "lossless": "بلا فقد",
     "lblMaxEdge": "أقصى طول ضلع",
     "edge1280": "1280 px (خفيف)",
-    "edge1920": "1920 px (آمن لـ iOS)",
+    "edge1920": "1920 px (موصى به)",
     "edge2560": "2560 px (عالي الدقة)",
     "edgeOrig": "الحجم الأصلي",
     "edgeOrigShort": "الأصلي",
     "lblCrop": "2. مقاسات القص",
-    "cropHint": "قص مركزي ذكي",
+    "cropHint": "قص مركزي",
     "pOrig": "الأصلي",
     "pIG": "منشور IG",
     "pShopee": "مربع / متجر",
@@ -4113,7 +4200,7 @@ const messages = {
     "pageTitle": "BatchPix — लोकल बैच इमेज कंप्रेसर और क्रॉपर",
     "privacyBadge": "20 फ़ाइल की सीमा नहीं · 100% लोकल",
     "dropTitle": "100+ इमेज यहाँ छोड़ें या चुनने के लिए क्लिक करें",
-    "dropSub": "JPG / PNG / WebP · लोकल Canvas कंप्रेशन, पेस्ट समर्थित (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · 100% लोकल कंप्रेशन और क्रॉप, पेस्ट समर्थित (Ctrl/⌘+V)",
     "btnPick": "+ इमेज जोड़ें",
     "btnReset": "6 सैंपल",
     "btnClearQueue": "साफ़ करें",
@@ -4126,7 +4213,7 @@ const messages = {
     "gridHint": "क्रॉप और वॉटरमार्क देखने के लिए किसी थंबनेल पर क्लिक करें",
     "emptyTitle": "कतार खाली है",
     "emptySub": "इमेज छोड़ें, Ctrl/⌘+V से पेस्ट करें या 6 सैंपल लोड करें।",
-    "panelTitle": "⚡ बैच सेटिंग्स",
+    "panelTitle": "बैच सेटिंग्स",
     "panelBadge": "ऑफ़लाइन · असीमित",
     "lblFormat": "1. आउटपुट फ़ॉर्मेट",
     "fmtHint_webp": "सबसे छोटा आकार",
@@ -4136,12 +4223,12 @@ const messages = {
     "lossless": "लॉसलेस",
     "lblMaxEdge": "अधिकतम लंबा किनारा",
     "edge1280": "1280 px (हल्का)",
-    "edge1920": "1920 px (iOS सुरक्षित)",
+    "edge1920": "1920 px (सुझावित)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "मूल आकार",
     "edgeOrigShort": "मूल",
     "lblCrop": "2. सोशल क्रॉप",
-    "cropHint": "स्मार्ट सेंटर क्रॉप",
+    "cropHint": "सेंटर क्रॉप",
     "pOrig": "मूल अनुपात",
     "pIG": "IG पोस्ट",
     "pShopee": "वर्ग / शॉप",
@@ -4249,7 +4336,7 @@ const messages = {
     "pageTitle": "BatchPix — লোকাল ব্যাচ ইমেজ কমপ্রেসর ও ক্রপার",
     "privacyBadge": "২০ ফাইলের সীমা নেই · ১০০% লোকাল",
     "dropTitle": "১০০+ ছবি এখানে ছাড়ুন বা নির্বাচন করতে ক্লিক করুন",
-    "dropSub": "JPG / PNG / WebP · লোকাল Canvas কমপ্রেশন, পেস্ট সাপোর্ট (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · ১০০% লোকাল কমপ্রেশন ও ক্রপ, পেস্ট সাপোর্ট (Ctrl/⌘+V)",
     "btnPick": "+ ছবি যোগ",
     "btnReset": "৬টি নমুনা",
     "btnClearQueue": "মুছুন",
@@ -4262,7 +4349,7 @@ const messages = {
     "gridHint": "ক্রপ ও ওয়াটারমার্ক দেখতে যেকোনো থাম্বনেইলে ক্লিক করুন",
     "emptyTitle": "তালিকা খালি",
     "emptySub": "ছবি ছাড়ুন, Ctrl/⌘+V দিয়ে পেস্ট করুন বা ৬টি নমুনা লোড করুন।",
-    "panelTitle": "⚡ ব্যাচ সেটিংস",
+    "panelTitle": "ব্যাচ সেটিংস",
     "panelBadge": "অফলাইন · সীমাহীন",
     "lblFormat": "1. আউটপুট ফরম্যাট",
     "fmtHint_webp": "সবচেয়ে ছোট সাইজ",
@@ -4272,12 +4359,12 @@ const messages = {
     "lossless": "লসলেস",
     "lblMaxEdge": "সর্বোচ্চ দীর্ঘ ধার",
     "edge1280": "1280 px (হালকা)",
-    "edge1920": "1920 px (iOS নিরাপদ)",
+    "edge1920": "1920 px (প্রস্তাবিত)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "মূল আকার",
     "edgeOrigShort": "মূল",
     "lblCrop": "2. সোশ্যাল ক্রপ",
-    "cropHint": "স্মার্ট সেন্টার ক্রপ",
+    "cropHint": "সেন্টার ক্রপ",
     "pOrig": "মূল অনুপাত",
     "pIG": "IG পোস্ট",
     "pShopee": "বর্গ / শপ",
@@ -4385,7 +4472,7 @@ const messages = {
     "pageTitle": "BatchPix — Kompresor & Pemotong Gambar Massal Lokal",
     "privacyBadge": "Tanpa Batas 20 · 100% Lokal",
     "dropTitle": "Seret 100+ gambar ke sini atau klik untuk memilih",
-    "dropSub": "JPG / PNG / WebP · Kompresi & potong lokal Canvas, dukung tempel (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · Kompresi & potong 100% lokal, dukung tempel (Ctrl/⌘+V)",
     "btnPick": "+ Tambah",
     "btnReset": "6 Contoh",
     "btnClearQueue": "Kosongkan",
@@ -4398,7 +4485,7 @@ const messages = {
     "gridHint": "Klik gambar kecil untuk melihat pratinjau potong & watermark",
     "emptyTitle": "Antrean kosong",
     "emptySub": "Seret gambar di atas, tempel Ctrl/⌘+V, atau muat 6 foto contoh.",
-    "panelTitle": "⚡ Kontrol Massal",
+    "panelTitle": "Kontrol Massal",
     "panelBadge": "Offline · Tanpa Batas",
     "lblFormat": "1. Format Output",
     "fmtHint_webp": "Ukuran terkecil",
@@ -4408,12 +4495,12 @@ const messages = {
     "lossless": "Lossless",
     "lblMaxEdge": "Sisi Terpanjang Maks.",
     "edge1280": "1280 px (Ringan)",
-    "edge1920": "1920 px (Aman iOS)",
+    "edge1920": "1920 px (Disarankan)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Ukuran asli",
     "edgeOrigShort": "Asli",
     "lblCrop": "2. Potong Sosmed",
-    "cropHint": "Potong tengah pintar",
+    "cropHint": "Potong tengah",
     "pOrig": "Asli",
     "pIG": "Post IG",
     "pShopee": "Persegi / Shopee",
@@ -4521,7 +4608,7 @@ const messages = {
     "pageTitle": "BatchPix — Nén và cắt ảnh hàng loạt cục bộ",
     "privacyBadge": "Không giới hạn 20 · 100% cục bộ",
     "dropTitle": "Kéo thả 100+ ảnh vào đây hoặc nhấn để chọn",
-    "dropSub": "JPG / PNG / WebP · Nén & cắt cục bộ bằng Canvas, hỗ trợ dán (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · Nén & cắt 100% cục bộ, hỗ trợ dán (Ctrl/⌘+V)",
     "btnPick": "+ Thêm ảnh",
     "btnReset": "6 ảnh mẫu",
     "btnClearQueue": "Xóa hết",
@@ -4534,7 +4621,7 @@ const messages = {
     "gridHint": "Nhấn vào ảnh nhỏ để xem trước khung cắt và watermark",
     "emptyTitle": "Hàng đợi đang trống",
     "emptySub": "Kéo thả ảnh, dán bằng Ctrl/⌘+V hoặc nạp lại 6 ảnh mẫu.",
-    "panelTitle": "⚡ Tùy chỉnh hàng loạt",
+    "panelTitle": "Tùy chỉnh hàng loạt",
     "panelBadge": "Ngoại tuyến · Không giới hạn",
     "lblFormat": "1. Định dạng xuất",
     "fmtHint_webp": "Nhẹ nhất",
@@ -4544,12 +4631,12 @@ const messages = {
     "lossless": "Không mất nét",
     "lblMaxEdge": "Cạnh dài tối đa",
     "edge1280": "1280 px (Nhẹ)",
-    "edge1920": "1920 px (An toàn iOS)",
+    "edge1920": "1920 px (Khuyên dùng)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "Kích thước gốc",
     "edgeOrigShort": "Gốc",
     "lblCrop": "2. Cắt theo mạng xã hội",
-    "cropHint": "Cắt giữa thông minh",
+    "cropHint": "Cắt giữa",
     "pOrig": "Gốc",
     "pIG": "Bài IG",
     "pShopee": "Vuông / Shopee",
@@ -4657,7 +4744,7 @@ const messages = {
     "pageTitle": "BatchPix — บีบอัดและครอปรูปเป็นชุดในเครื่อง",
     "privacyBadge": "ไม่จำกัด 20 รูป · ในเครื่อง 100%",
     "dropTitle": "ลากรูป 100+ รูปมาวางที่นี่ หรือคลิกเพื่อเลือก",
-    "dropSub": "JPG / PNG / WebP · บีบอัดและครอปในเครื่องด้วย Canvas รองรับวาง (Ctrl/⌘+V)",
+    "dropSub": "JPG / PNG / WebP · บีบอัดและครอปในเครื่อง 100% รองรับวาง (Ctrl/⌘+V)",
     "btnPick": "+ เพิ่มรูป",
     "btnReset": "6 รูปตัวอย่าง",
     "btnClearQueue": "ล้างคิว",
@@ -4670,7 +4757,7 @@ const messages = {
     "gridHint": "คลิกรูปย่อเพื่อดูตัวอย่างการครอปและลายน้ำ",
     "emptyTitle": "คิวยังว่างอยู่",
     "emptySub": "วางรูปด้านบน กด Ctrl/⌘+V เพื่อวาง หรือโหลดรูปตัวอย่าง 6 รูป",
-    "panelTitle": "⚡ ตั้งค่าเป็นชุด",
+    "panelTitle": "ตั้งค่าเป็นชุด",
     "panelBadge": "ออฟไลน์ · ไม่จำกัด",
     "lblFormat": "1. รูปแบบไฟล์",
     "fmtHint_webp": "ไฟล์เล็กที่สุด",
@@ -4680,7 +4767,7 @@ const messages = {
     "lossless": "ไม่เสียคุณภาพ",
     "lblMaxEdge": "ด้านยาวสูงสุด",
     "edge1280": "1280 px (เบา)",
-    "edge1920": "1920 px (ปลอดภัย iOS)",
+    "edge1920": "1920 px (แนะนำ)",
     "edge2560": "2560 px (HD)",
     "edgeOrig": "ขนาดเดิม",
     "edgeOrigShort": "เดิม",
@@ -4796,8 +4883,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     quality: 80,
     maxEdge: 1920,
     ratio: 'orig',
-    wmEnabled: true,
-    wmText: '@MyShop',
+    wmEnabled: false,
+    wmText: '',
     wmPos: 'br',
     wmOpacity: 75,
     wmColor: '#FFFFFF',
@@ -4806,6 +4893,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     renamePrefix: 'photo',
     renameStart: 1
   };
+
+  const THUMB_MAX_EDGE = 360;
 
   const RATIO_MAP = {
     'orig': null,
@@ -4829,8 +4918,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     quality: 80,
     maxEdge: 1920,
     ratio: 'orig',
-    wmEnabled: true,
-    wmText: '@MyShop',
+    wmEnabled: false,
+    wmText: '',
     wmPos: 'br',
     wmOpacity: 75,
     wmColor: '#FFFFFF',
@@ -4864,12 +4953,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     helpShare: $('helpShare'),
     version: $('version'),
     dropzone: $('dropzone'),
+    dropzoneTrigger: $('dropzoneTrigger'),
     fileInput: $('fileInput'),
     btnPickFiles: $('btnPickFiles'),
     btnResetDemo: $('btnResetDemo'),
     btnClearQueue: $('btnClearQueue'),
-    btnEmptyPick: $('btnEmptyPick'),
-    btnEmptyDemo: $('btnEmptyDemo'),
     statsBanner: $('statsBanner'),
     statCount: $('statCount'),
     statOrig: $('statOrig'),
@@ -4909,6 +4997,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     btnRunBatch: $('btnRunBatch'),
     btnStopBatch: $('btnStopBatch'),
     runBtnLabel: $('runBtnLabel'),
+    btnMobilePrimary: $('btnMobilePrimary'),
+    mobilePrimaryLabel: $('mobilePrimaryLabel'),
+    btnMobileStop: $('btnMobileStop'),
     dragOverlay: $('dragOverlay'),
     previewModal: $('previewModal'),
     compareStage: $('compareStage'),
@@ -4949,10 +5040,16 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       el.toastAction.hidden = true;
       el.toast.classList.remove('has-action');
     }
+    if (typeof el.toast.showPopover === 'function') {
+      try { if (!el.toast.matches(':popover-open')) el.toast.showPopover(); } catch { /* ignore */ }
+    }
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.toast.classList.remove('show', 'has-action');
+      if (typeof el.toast.hidePopover === 'function') {
+        try { if (el.toast.matches(':popover-open')) el.toast.hidePopover(); } catch { /* ignore */ }
+      }
       toastActionFn = null;
     }, duration);
   }
@@ -5131,7 +5228,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       btn.setAttribute('aria-pressed', String(active));
     });
     el.wmToggle.checked = state.wmEnabled;
-    el.wmFields.classList.toggle('disabled', !state.wmEnabled);
+    el.wmFields.hidden = !state.wmEnabled;
     el.wmText.value = state.wmText;
     el.wmPosGrid.querySelectorAll('.pos-btn').forEach((btn) => {
       const active = btn.dataset.pos === state.wmPos;
@@ -5193,10 +5290,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   /* ================= Resource Cleanup ================= */
   function revokeItemUrls(item) {
-    if (item.objectUrl) {
-      URL.revokeObjectURL(item.objectUrl);
-      item.objectUrl = null;
+    if (item.thumbUrl) {
+      URL.revokeObjectURL(item.thumbUrl);
+      item.thumbUrl = null;
     }
+    item.file = null;
     item.outBlob = null;
     item.actualMime = null;
   }
@@ -5411,15 +5509,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const built = await Promise.all(DEMO_SPECS.map(async (spec, i) => {
       const res = await buildDemoBlob(spec, i + 1);
       if (!res || !res.blob) return null;
-      const objUrl = URL.createObjectURL(res.blob);
-      const img = await loadImage(objUrl);
+      const decoded = await decodeBlob(res.blob);
+      let thumbUrl = null;
+      try {
+        thumbUrl = await createThumbnailUrl(decoded.img, decoded.w, decoded.h);
+      } finally {
+        decoded.release();
+      }
       return {
         id: spec.id,
         name: spec.name,
         isDemo: true,
-        objectUrl: objUrl,
-        srcUrl: objUrl,
-        imgEl: img,
+        file: res.blob,
+        thumbUrl,
         origW: res.w,
         origH: res.h,
         origBytes: res.blob.size,
@@ -5454,6 +5556,60 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     });
   }
 
+  async function decodeBlob(blob) {
+    if (!blob) throw new Error('Missing image source');
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(blob);
+        return {
+          img: bitmap,
+          w: bitmap.width || 1,
+          h: bitmap.height || 1,
+          release() {
+            try { bitmap.close(); } catch { /* ignore */ }
+          }
+        };
+      } catch {
+        // Fallback to HTMLImageElement decoding
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await loadImage(url);
+      return {
+        img,
+        w: img.naturalWidth || 1,
+        h: img.naturalHeight || 1,
+        release() {
+          URL.revokeObjectURL(url);
+        }
+      };
+    } catch (err) {
+      URL.revokeObjectURL(url);
+      throw err;
+    }
+  }
+
+  async function createThumbnailUrl(sourceImg, origW, origH) {
+    const scale = Math.min(1, THUMB_MAX_EDGE / Math.max(origW || 1, origH || 1));
+    const tw = Math.max(1, Math.round((origW || 1) * scale));
+    const th = Math.max(1, Math.round((origH || 1) * scale));
+    const c = document.createElement('canvas');
+    c.width = tw;
+    c.height = th;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'medium';
+    ctx.drawImage(sourceImg, 0, 0, tw, th);
+    let blob = await canvasToBlob(c, 'image/webp', 0.78);
+    if (!blob) blob = await canvasToBlob(c, 'image/jpeg', 0.78);
+    if (!blob) blob = await canvasToBlob(c, 'image/png');
+    c.width = 0;
+    c.height = 0;
+    return blob ? URL.createObjectURL(blob) : null;
+  }
+
   /* ================= Real Local File Ingestion ================= */
   async function handleFiles(fileList) {
     const raw = Array.from(fileList || []);
@@ -5468,18 +5624,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const newItems = [];
 
     for (const file of files) {
-      const objUrl = URL.createObjectURL(file);
+      let decoded = null;
       try {
-        const img = await loadImage(objUrl);
+        decoded = await decodeBlob(file);
+        const thumbUrl = await createThumbnailUrl(decoded.img, decoded.w, decoded.h);
         newItems.push({
           id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
           name: file.name || ('image-' + (added + 1) + '.png'),
           isDemo: false,
-          objectUrl: objUrl,
-          srcUrl: objUrl,
-          imgEl: img,
-          origW: img.naturalWidth || 1,
-          origH: img.naturalHeight || 1,
+          file,
+          thumbUrl,
+          origW: decoded.w,
+          origH: decoded.h,
           origBytes: file.size,
           status: 'ready',
           outBytes: null,
@@ -5492,13 +5648,19 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         });
         added++;
       } catch {
-        URL.revokeObjectURL(objUrl);
         skipped++;
+      } finally {
+        if (decoded) decoded.release();
       }
     }
 
     if (newItems.length) {
       finalizePendingClear();
+      const demos = state.items.filter((it) => it.isDemo);
+      if (demos.length) {
+        demos.forEach(revokeItemUrls);
+        state.items = state.items.filter((it) => !it.isDemo);
+      }
       state.items.unshift(...newItems);
       state.allDone = false;
       renderStats();
@@ -5539,11 +5701,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
   }
 
-  function renderToCanvas(item, targetCanvas, maxEdgeOverride, fillWhiteBg, includeWatermark = true) {
-    const img = item.imgEl;
+  function renderToCanvas(sourceImg, item, targetCanvas, maxEdgeOverride, fillWhiteBg, includeWatermark = true) {
+    const img = sourceImg;
     if (!img) return null;
-    const srcW = img.naturalWidth || item.origW;
-    const srcH = img.naturalHeight || item.origH;
+    const srcW = img.naturalWidth || img.width || item.origW;
+    const srcH = img.naturalHeight || img.height || item.origH;
     const targetRatio = RATIO_MAP[state.ratio];
 
     let sx = 0, sy = 0, sw = srcW, sh = srcH;
@@ -5621,38 +5783,43 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   async function processSingleItem(item, index) {
-    if (!item.imgEl) {
-      item.imgEl = await loadImage(item.srcUrl);
+    const decoded = await decodeBlob(item.file);
+    let canvas = null;
+    try {
+      const wantJpegBg = state.format === 'image/jpeg';
+      canvas = renderToCanvas(decoded.img, item, null, state.maxEdge, wantJpegBg, true);
+      if (!canvas) throw new Error('Canvas unavailable');
+
+      const q = state.format === 'image/png' ? undefined : state.quality / 100;
+      let blob = await canvasToBlob(canvas, state.format, q);
+
+      // Fallback for memory-constrained mobile browsers (e.g., iOS Safari)
+      if (!blob && Math.max(canvas.width, canvas.height) > 1920) {
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas = renderToCanvas(decoded.img, item, null, 1920, wantJpegBg, true);
+        if (canvas) blob = await canvasToBlob(canvas, state.format, q);
+      }
+      if (!blob) throw new Error('Encoding failed');
+
+      const actualMime = blob.type && EXT_MAP[blob.type] ? blob.type : state.format;
+      const ext = EXT_MAP[actualMime] || 'webp';
+
+      item.outName = formatOutName(item, index, ext);
+      item.outBlob = blob;
+      item.outBytes = blob.size;
+      item.outW = canvas.width;
+      item.outH = canvas.height;
+      item.actualMime = actualMime;
+      item.status = 'done';
+      item.errMsg = null;
+    } finally {
+      decoded.release();
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
-    const wantJpegBg = state.format === 'image/jpeg';
-    let canvas = renderToCanvas(item, null, state.maxEdge, wantJpegBg, true);
-    if (!canvas) throw new Error('Canvas unavailable');
-
-    const q = state.format === 'image/png' ? undefined : state.quality / 100;
-    let blob = await canvasToBlob(canvas, state.format, q);
-
-    // Fallback for memory-constrained mobile browsers (e.g., iOS Safari)
-    if (!blob && Math.max(canvas.width, canvas.height) > 1920) {
-      canvas = renderToCanvas(item, null, 1920, wantJpegBg, true);
-      if (canvas) blob = await canvasToBlob(canvas, state.format, q);
-    }
-    if (!blob) throw new Error('Encoding failed');
-
-    const actualMime = blob.type && EXT_MAP[blob.type] ? blob.type : state.format;
-    const ext = EXT_MAP[actualMime] || 'webp';
-
-    item.outName = formatOutName(item, index, ext);
-    item.outBlob = blob;
-    item.outBytes = blob.size;
-    item.outW = canvas.width;
-    item.outH = canvas.height;
-    item.actualMime = actualMime;
-    item.status = 'done';
-    item.errMsg = null;
-
-    // Free canvas backing store immediately
-    canvas.width = 0;
-    canvas.height = 0;
   }
 
   /* ================= Zero-Dependency PKZIP Builder (Store + CRC32 + UTF-8 + DOS Date) ================= */
@@ -5839,8 +6006,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     frame.style.height = box.h + 'px';
 
     const img = document.createElement('img');
-    img.setAttribute('src', item.srcUrl);
+    if (item.thumbUrl) img.setAttribute('src', item.thumbUrl);
     img.alt = item.name;
+    img.loading = 'lazy';
     img.decoding = 'async';
     frame.appendChild(img);
 
@@ -6029,6 +6197,28 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el.presetSummary.textContent = `${fmtShort} ${qText} · ${edgeText} · ${ratioText}`;
     el.formatHint.textContent = t['fmtHint_' + fmtShort.toLowerCase()] || '';
     updateRenamePreview();
+    syncMobileCta(doneItems.length > 0);
+  }
+
+  function syncMobileCta(hasDone) {
+    if (!el.btnMobilePrimary || !el.mobilePrimaryLabel) return;
+    const t = msg();
+    if (state.isProcessing) {
+      el.btnMobilePrimary.disabled = true;
+      el.btnMobilePrimary.classList.remove('is-zip');
+      el.mobilePrimaryLabel.textContent = el.runBtnLabel.textContent;
+      if (el.btnMobileStop) el.btnMobileStop.hidden = false;
+    } else if (state.allDone && hasDone) {
+      el.btnMobilePrimary.disabled = false;
+      el.btnMobilePrimary.classList.add('is-zip');
+      el.mobilePrimaryLabel.textContent = t.btnZip;
+      if (el.btnMobileStop) el.btnMobileStop.hidden = true;
+    } else {
+      el.btnMobilePrimary.disabled = false;
+      el.btnMobilePrimary.classList.remove('is-zip');
+      el.mobilePrimaryLabel.textContent = el.runBtnLabel.textContent;
+      if (el.btnMobileStop) el.btnMobileStop.hidden = true;
+    }
   }
 
   function markDirty(options) {
@@ -6101,7 +6291,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         if (idx >= total) break;
         const item = state.items[idx];
         item.status = 'processing';
-        el.runBtnLabel.textContent = fmt(t.runningLabel, { i: Math.min(total, finished + 1), n: total });
+        const progressText = fmt(t.runningLabel, { i: Math.min(total, finished + 1), n: total });
+        el.runBtnLabel.textContent = progressText;
+        if (el.mobilePrimaryLabel) el.mobilePrimaryLabel.textContent = progressText;
         const card = el.imageGrid.querySelector(`[data-id="${CSS.escape(item.id)}"]`);
         if (card) card.replaceWith(createCard(item));
 
@@ -6228,7 +6420,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   async function openPreview(itemId, triggerEl) {
     const item = state.items.find((x) => x.id === itemId);
-    if (!item || !item.imgEl) return;
+    if (!item || !item.file) return;
     if (triggerEl !== undefined) lastPreviewTrigger = triggerEl;
     else if (!lastPreviewTrigger) lastPreviewTrigger = document.activeElement;
     const token = ++previewToken;
@@ -6237,8 +6429,6 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const t = msg();
     const hasOutput = item.status === 'done' && item.outBlob;
 
-    // Render base preview immediately (crop + watermark)
-    renderToCanvas(item, el.modalCanvas, Math.min(960, state.maxEdge || 960), state.format === 'image/jpeg', true);
     setCompareVisible(false);
     applyCompareSplit(50);
 
@@ -6257,36 +6447,47 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el.previewModal.hidden = false;
     el.modalClose.focus({ preventScroll: true });
 
-    if (hasOutput) {
-      const objUrl = URL.createObjectURL(item.outBlob);
-      previewAfterUrl = objUrl;
-      try {
-        const afterImg = await loadImage(objUrl);
-        if (token !== previewToken) return;
-        const previewEdge = Math.min(960, item.outW || 960, item.outH || 960, state.maxEdge || 960);
-        const targetEdge = Math.min(960, Math.max(item.outW || 0, item.outH || 0) || previewEdge);
-        // Draw pixel-aligned Before (cropped original, no watermark) & After (real decoded compressed blob)
-        renderToCanvas(item, el.modalBeforeCanvas, targetEdge, false, false);
-        const bw = el.modalBeforeCanvas.width;
-        const bh = el.modalBeforeCanvas.height;
-        el.modalCanvas.width = bw;
-        el.modalCanvas.height = bh;
-        const actx = el.modalCanvas.getContext('2d');
-        if (actx) {
-          actx.clearRect(0, 0, bw, bh);
-          actx.imageSmoothingEnabled = true;
-          actx.imageSmoothingQuality = 'high';
-          actx.drawImage(afterImg, 0, 0, bw, bh);
-        }
-        el.compareBadgeBefore.textContent = `${t.baBefore} · ${formatBytes(item.origBytes)}`;
-        el.compareBadgeAfter.textContent = `${t.baAfter} · ${formatBytes(item.outBytes)}`;
-        setCompareVisible(true);
-      } catch {
-        if (token === previewToken) {
-          revokePreviewUrl();
-          setCompareVisible(false);
+    let decoded = null;
+    try {
+      decoded = await decodeBlob(item.file);
+      if (token !== previewToken) return;
+      renderToCanvas(decoded.img, item, el.modalCanvas, Math.min(960, state.maxEdge || 960), state.format === 'image/jpeg', true);
+
+      if (hasOutput) {
+        const objUrl = URL.createObjectURL(item.outBlob);
+        previewAfterUrl = objUrl;
+        try {
+          const afterImg = await loadImage(objUrl);
+          if (token !== previewToken) return;
+          const previewEdge = Math.min(960, item.outW || 960, item.outH || 960, state.maxEdge || 960);
+          const targetEdge = Math.min(960, Math.max(item.outW || 0, item.outH || 0) || previewEdge);
+          // Draw pixel-aligned Before (cropped original, no watermark) & After (real decoded compressed blob)
+          renderToCanvas(decoded.img, item, el.modalBeforeCanvas, targetEdge, false, false);
+          const bw = el.modalBeforeCanvas.width;
+          const bh = el.modalBeforeCanvas.height;
+          el.modalCanvas.width = bw;
+          el.modalCanvas.height = bh;
+          const actx = el.modalCanvas.getContext('2d');
+          if (actx) {
+            actx.clearRect(0, 0, bw, bh);
+            actx.imageSmoothingEnabled = true;
+            actx.imageSmoothingQuality = 'high';
+            actx.drawImage(afterImg, 0, 0, bw, bh);
+          }
+          el.compareBadgeBefore.textContent = `${t.baBefore} · ${formatBytes(item.origBytes)}`;
+          el.compareBadgeAfter.textContent = `${t.baAfter} · ${formatBytes(item.outBytes)}`;
+          setCompareVisible(true);
+        } catch {
+          if (token === previewToken) {
+            revokePreviewUrl();
+            setCompareVisible(false);
+          }
         }
       }
+    } catch {
+      if (token === previewToken) setCompareVisible(false);
+    } finally {
+      if (decoded) decoded.release();
     }
   }
 
@@ -6340,6 +6541,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       toastActionFn = null;
       clearTimeout(toastTimer);
       el.toast.classList.remove('show', 'has-action');
+      if (typeof el.toast.hidePopover === 'function') {
+        try { if (el.toast.matches(':popover-open')) el.toast.hidePopover(); } catch { /* ignore */ }
+      }
       if (fn) fn();
     });
 
@@ -6360,18 +6564,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     });
 
     el.btnPickFiles.addEventListener('click', (e) => { e.stopPropagation(); el.fileInput.click(); });
-    el.btnEmptyPick.addEventListener('click', () => el.fileInput.click());
     el.btnResetDemo.addEventListener('click', (e) => { e.stopPropagation(); loadDemoItems(true); });
-    el.btnEmptyDemo.addEventListener('click', () => loadDemoItems(true));
     el.btnClearQueue.addEventListener('click', (e) => { e.stopPropagation(); clearQueue(false); });
 
-    el.dropzone.addEventListener('click', () => el.fileInput.click());
-    el.dropzone.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        el.fileInput.click();
-      }
-    });
+    if (el.dropzoneTrigger) {
+      el.dropzoneTrigger.addEventListener('click', () => el.fileInput.click());
+      el.dropzoneTrigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.fileInput.click();
+        }
+      });
+    }
     el.fileInput.addEventListener('change', (e) => {
       handleFiles(e.target.files);
       el.fileInput.value = '';
@@ -6444,7 +6648,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el.wmToggle.addEventListener('change', () => {
       state.wmEnabled = el.wmToggle.checked;
-      el.wmFields.classList.toggle('disabled', !state.wmEnabled);
+      el.wmFields.hidden = !state.wmEnabled;
       markDirty();
     });
 
@@ -6516,6 +6720,18 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
     el.btnRunBatch.addEventListener('click', runBatch);
     el.btnStopBatch.addEventListener('click', () => { state.cancelRequested = true; });
+    if (el.btnMobilePrimary) {
+      el.btnMobilePrimary.addEventListener('click', () => {
+        if (state.allDone && state.items.some((it) => it.status === 'done' && it.outBlob)) {
+          el.btnDownloadZip.click();
+        } else {
+          runBatch();
+        }
+      });
+    }
+    if (el.btnMobileStop) {
+      el.btnMobileStop.addEventListener('click', () => { state.cancelRequested = true; });
+    }
     el.btnShareResult.addEventListener('click', shareResult);
 
     el.btnDownloadZip.addEventListener('click', async () => {

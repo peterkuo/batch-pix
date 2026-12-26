@@ -2,7 +2,7 @@
 
 [Open BatchPix](https://peterkuo.github.io/batch-pix/) · [More apps by TaiOne](https://peterkuo.github.io/webApps/)
 
-**BatchPix** (`v003 · Beta`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
+**BatchPix** (`v005`) is a 100% local browser batch image compressor, social-ratio cropper, watermark tool, and ZIP packer. Drag and drop 100+ photos (or paste with `Ctrl/⌘+V`) with no 20-file cap and zero cloud uploads.
 
 ## Key features
 
